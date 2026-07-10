@@ -1,5 +1,7 @@
-import React from "react";
+import { redirect } from "next/navigation";
 
-export default function settings() {
-  return <div>settings</div>;
+import { ROUTES } from "@/lib/routes";
+
+export default function SettingsPage() {
+  redirect(ROUTES.PROFILE);
 }

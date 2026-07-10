@@ -1,9 +1,9 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
+  History,
   LayoutDashboard,
   Receipt,
-  Settings,
   Truck,
   UserRound,
   Users,
@@ -23,12 +23,31 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
   { label: "Customers", href: ROUTES.CUSTOMERS, icon: Users },
   { label: "Deliveries", href: ROUTES.DELIVERIES, icon: Truck },
   { label: "Meal Plans", href: ROUTES.MEAL_PLANS, icon: UtensilsCrossed },
+  { label: "Invoices", href: ROUTES.INVOICES, icon: Receipt },
 ];
 
 export const ALL_NAV_ITEMS: NavItem[] = [
   ...PRIMARY_NAV_ITEMS,
-  { label: "Invoices", href: ROUTES.INVOICES, icon: Receipt },
+  { label: "Delivery History", href: ROUTES.DELIVERY_HISTORY, icon: History },
   { label: "Analytics", href: ROUTES.ANALYTICS, icon: BarChart3 },
   { label: "Profile", href: ROUTES.PROFILE, icon: UserRound },
-  { label: "Settings", href: ROUTES.SETTINGS, icon: Settings },
 ];
+
+/**
+ * Only the most specific matching href is "active". Without this, a nested
+ * route like /deliveries/history would match both "Deliveries" (a prefix)
+ * and "Delivery History" (the exact route) at the same time.
+ */
+export function getActiveNavHref(pathname: string, items: NavItem[]) {
+  let bestMatch: string | null = null;
+
+  for (const item of items) {
+    const matches =
+      pathname === item.href || pathname.startsWith(`${item.href}/`);
+    if (matches && (!bestMatch || item.href.length > bestMatch.length)) {
+      bestMatch = item.href;
+    }
+  }
+
+  return bestMatch;
+}

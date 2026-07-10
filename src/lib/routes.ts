@@ -7,10 +7,12 @@ export const ROUTES = {
   CUSTOMER_EDIT: (id: string) => `/customers/${id}/edit`,
   CUSTOMER_DELIVERY_ADD: (id: string) => `/customers/${id}/delivery/add`,
   DELIVERIES: "/deliveries",
+  DELIVERY_HISTORY: "/deliveries/history",
   INVOICES: "/invoices",
+  INVOICE_ADD: "/invoices/add",
   ANALYTICS: "/analytics",
   PROFILE: "/profile",
   SETTINGS: "/settings",
   MEAL_PLANS: "/meal-plans",
-  MEAL_PLAN_ADD: "/meal-plans/add",
+  MEAL_PLAN_DETAILS: (id: string) => `/meal-plans/${id}`,
 } as const;

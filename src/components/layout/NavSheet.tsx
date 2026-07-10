@@ -1,16 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+import { LogOut } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { ALL_NAV_ITEMS, getActiveNavHref } from "@/lib/nav-items";
+import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import { ALL_NAV_ITEMS } from "@/lib/nav-items";
 
 export function NavSheet({
   open,
@@ -20,6 +24,13 @@ export function NavSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const activeHref = getActiveNavHref(pathname, ALL_NAV_ITEMS);
+
+  function logout() {
+    onOpenChange(false);
+    router.push(ROUTES.LOGIN);
+  }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -30,8 +41,7 @@ export function NavSheet({
 
         <nav className="flex flex-col gap-1 px-2">
           {ALL_NAV_ITEMS.map((item) => {
-            const active =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const active = item.href === activeHref;
             const Icon = item.icon;
 
             return (
@@ -52,6 +62,13 @@ export function NavSheet({
             );
           })}
         </nav>
+
+        <SheetFooter>
+          <Button variant="destructive" className="h-11 w-full" onClick={logout}>
+            <LogOut className="size-4" />
+            Log Out
+          </Button>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );

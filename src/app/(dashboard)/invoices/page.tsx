@@ -1,5 +1,34 @@
-import React from "react";
+"use client";
 
-export default function invoices() {
-  return <div>invoices</div>;
+import { InvoiceHeader } from "./_components/InvoiceHeader";
+import { InvoiceList } from "./_components/InvoiceList";
+import { InvoiceListHeader } from "./_components/InvoiceListHeader";
+import { InvoicePeriodFilter } from "./_components/InvoicePeriodFilter";
+import { InvoiceSearchInput } from "./_components/InvoiceSearchInput";
+import { InvoiceSummaryCards } from "./_components/InvoiceSummaryCards";
+import { useInvoiceFilters } from "./_hooks/useInvoiceFilters";
+
+export default function InvoicesPage() {
+  const { query, setQuery, period, setPeriod, filteredInvoices, summary } =
+    useInvoiceFilters();
+
+  return (
+    <div className="flex flex-col gap-5 p-4">
+      <InvoiceHeader />
+
+      <div className="flex flex-col gap-3">
+        <div className="flex justify-end">
+          <InvoicePeriodFilter value={period} onChange={setPeriod} />
+        </div>
+        <InvoiceSummaryCards
+          unpaid={summary.unpaid}
+          collected={summary.collected}
+        />
+      </div>
+
+      <InvoiceListHeader />
+      <InvoiceSearchInput value={query} onChange={setQuery} />
+      <InvoiceList invoices={filteredInvoices} />
+    </div>
+  );
 }
