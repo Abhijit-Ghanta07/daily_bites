@@ -1,0 +1,16 @@
+export const ROUTES = {
+  ROOT: "/",
+  LOGIN: "/login",
+  DASHBOARD: "/dashboard",
+  CUSTOMERS: "/customers",
+  CUSTOMER_ADD: "/customers/add",
+  CUSTOMER_EDIT: (id: string) => `/customers/${id}/edit`,
+  CUSTOMER_DELIVERY_ADD: (id: string) => `/customers/${id}/delivery/add`,
+  DELIVERIES: "/deliveries",
+  INVOICES: "/invoices",
+  ANALYTICS: "/analytics",
+  PROFILE: "/profile",
+  SETTINGS: "/settings",
+  MEAL_PLANS: "/meal-plans",
+  MEAL_PLAN_ADD: "/meal-plans/add",
+} as const;
