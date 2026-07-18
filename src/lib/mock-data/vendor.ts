@@ -1,12 +1,7 @@
-import type { VendorPreferences, VendorProfile } from "@/types/vendor";
+import type { VendorPreferences } from "@/types/vendor";
 
-export const VENDOR_PROFILE: VendorProfile = {
-  name: "Rohan Kulkarni",
-  phone: "+91 98200 12345",
-  whatsappSameAsPhone: true,
-  whatsappNumber: "",
-};
-
+// The backend has no field for notification preferences — this stays as the
+// default local, unpersisted state for PreferencesCard.
 export const VENDOR_PREFERENCES: VendorPreferences = {
   orderNotifications: true,
   paymentReminders: true,

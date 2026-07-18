@@ -1,20 +1,45 @@
+/**
+ * Role-based route map, mirroring the src/app folder structure: routes are
+ * grouped by role first (vendor/admin/staff), then module. AUTH is shared —
+ * every role logs in through the same screen.
+ */
 export const ROUTES = {
   ROOT: "/",
-  LOGIN: "/login",
-  DASHBOARD: "/dashboard",
-  CUSTOMERS: "/customers",
-  CUSTOMER_ADD: "/customers/add",
-  CUSTOMER_EDIT: (id: string) => `/customers/${id}/edit`,
-  DELIVERIES: "/deliveries",
-  DELIVERY_HISTORY: "/deliveries/history",
-  EXTRA_MEAL_ADD: "/deliveries/extra",
-  INVOICES: "/invoices",
-  INVOICE_ADD: "/invoices/add",
-  ANALYTICS: "/analytics",
-  PROFILE: "/profile",
-  SETTINGS: "/settings",
-  MEAL_PLANS: "/meal-plans",
-  MEAL_PLAN_ADD: "/meal-plans/add",
-  MEAL_PLAN_DETAILS: (id: string) => `/meal-plans/${id}`,
-  MEAL_PLAN_EDIT: (id: string) => `/meal-plans/${id}/edit`,
+
+  AUTH: {
+    LOGIN: "/login",
+  },
+
+  VENDOR: {
+    DASHBOARD: "/vendor/dashboard",
+    CUSTOMERS: "/vendor/customers",
+    CUSTOMER_ADD: "/vendor/customers/add",
+    CUSTOMER_EDIT: (id: string) => `/vendor/customers/${id}/edit`,
+    DELIVERIES: "/vendor/deliveries",
+    DELIVERY_HISTORY: "/vendor/deliveries/history",
+    EXTRA_MEAL_ADD: "/vendor/deliveries/extra",
+    INVOICES: "/vendor/invoices",
+    INVOICE_ADD: "/vendor/invoices/add",
+    ANALYTICS: "/vendor/analytics",
+    PROFILE: "/vendor/profile",
+    SETTINGS: "/vendor/settings",
+    MEAL_PLANS: "/vendor/meal-plans",
+    MEAL_PLAN_ADD: "/vendor/meal-plans/add",
+    MEAL_PLAN_DETAILS: (id: string) => `/vendor/meal-plans/${id}`,
+    MEAL_PLAN_EDIT: (id: string) => `/vendor/meal-plans/${id}/edit`,
+  },
+
+  ADMIN: {
+    USERS: "/admin/users",
+    USER_ADD: "/admin/users/add",
+    USER_EDIT: (id: string) => `/admin/users/${id}/edit`,
+  },
+
+  STAFF: {
+    DASHBOARD: "/staff/dashboard",
+    CUSTOMERS: "/staff/customers",
+    DELIVERIES: "/staff/deliveries",
+    DELIVERY_HISTORY: "/staff/deliveries/history",
+    PROFILE: "/staff/profile",
+  },
 } as const;

@@ -1,7 +1,8 @@
 import { cn } from "@/lib/utils";
 import type { MealType } from "@/types/delivery";
+import { formatMealType } from "@/types/delivery";
 
-const MEAL_TYPES: MealType[] = ["Breakfast", "Lunch", "Dinner"];
+const MEAL_TYPES: MealType[] = ["BREAKFAST", "LUNCH", "DINNER"];
 
 type MealTypeSelectorProps = {
   value: MealType;
@@ -23,7 +24,7 @@ export function MealTypeSelector({ value, onChange }: MealTypeSelectorProps) {
               : "border-border bg-card text-on-surface-variant"
           )}
         >
-          {type}
+          {formatMealType(type)}
         </button>
       ))}
     </div>

@@ -10,11 +10,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ROUTES } from "@/lib/routes";
+import { useLogout } from "@/hooks/useLogout";
+import { useRole } from "@/hooks/useRole";
+import { getCommonRoutesForRole } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 
 export function TopHeader({ onMenuClick }: { onMenuClick: () => void }) {
   const router = useRouter();
+  const logout = useLogout();
+  const routes = getCommonRoutesForRole(useRole());
 
   return (
     <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-surface-container-lowest px-4">
@@ -38,14 +42,11 @@ export function TopHeader({ onMenuClick }: { onMenuClick: () => void }) {
           <UserRound />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => router.push(ROUTES.PROFILE)}>
+          <DropdownMenuItem onClick={() => router.push(routes.PROFILE)}>
             <User className="size-4" />
             Profile
           </DropdownMenuItem>
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => router.push(ROUTES.LOGIN)}
-          >
+          <DropdownMenuItem variant="destructive" onClick={logout}>
             <LogOut className="size-4" />
             Log Out
           </DropdownMenuItem>

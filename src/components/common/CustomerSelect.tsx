@@ -10,15 +10,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { getInitials } from "@/lib/customer-display";
-import { CUSTOMERS } from "@/lib/mock-data/customers";
 import type { Customer } from "@/types/customer";
 
 type CustomerSelectProps = {
   customer: Customer;
-  onChange: (customerId: string) => void;
+  customers: Customer[];
+  onChange: (customerId: number) => void;
 };
 
-export function CustomerSelect({ customer, onChange }: CustomerSelectProps) {
+export function CustomerSelect({ customer, customers, onChange }: CustomerSelectProps) {
   return (
     <Card>
       <CardContent className="flex items-center justify-between gap-3">
@@ -38,7 +38,7 @@ export function CustomerSelect({ customer, onChange }: CustomerSelectProps) {
             <ChevronDown className="size-4 text-muted-foreground" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {CUSTOMERS.map((item) => (
+            {customers.map((item) => (
               <DropdownMenuItem
                 key={item.id}
                 onClick={() => onChange(item.id)}

@@ -1,22 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ALL_NAV_ITEMS, getActiveNavHref } from "@/lib/nav-items";
-import { ROUTES } from "@/lib/routes";
+import { useLogout } from "@/hooks/useLogout";
+import { useRole } from "@/hooks/useRole";
+import { getActiveNavHref, getNavItems } from "@/lib/nav-items";
 import { cn } from "@/lib/utils";
 
 export function Sidebar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const activeHref = getActiveNavHref(pathname, ALL_NAV_ITEMS);
-
-  function logout() {
-    router.push(ROUTES.LOGIN);
-  }
+  const logout = useLogout();
+  const role = useRole();
+  const navItems = getNavItems(role);
+  const activeHref = getActiveNavHref(pathname, navItems);
 
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-surface-container-lowest md:flex">
@@ -25,7 +24,7 @@ export function Sidebar() {
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
-        {ALL_NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const active = item.href === activeHref;
           const Icon = item.icon;
 

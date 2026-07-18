@@ -1,10 +1,11 @@
 import type { MealType } from "@/types/delivery";
 
 export type ExtraMeal = {
-  id: string;
-  customerId: string;
+  id: number;
+  customerId: number;
   customerName: string;
   mealType: MealType;
   price: number;
   date: string;
+  notes: string | null;
 };

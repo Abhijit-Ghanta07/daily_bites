@@ -1,10 +1,18 @@
 import type { CustomerStatus } from "@/types/customer";
 
 export const CUSTOMER_STATUS_STYLES: Record<CustomerStatus, string> = {
-  Active: "bg-primary-container/15 text-primary",
-  Paused: "bg-muted text-on-surface-variant",
-  Overdue: "bg-error-container text-on-error-container",
+  ACTIVE: "bg-primary-container/15 text-primary",
+  PAUSED: "bg-muted text-on-surface-variant",
 };
+
+export const CUSTOMER_STATUS_LABELS: Record<CustomerStatus, string> = {
+  ACTIVE: "Active",
+  PAUSED: "Paused",
+};
+
+// "Overdue" isn't a stored customer status — it's derived from whether the
+// customer has an unpaid invoice past its period end.
+export const CUSTOMER_OVERDUE_STYLE = "bg-error-container text-on-error-container";
 
 export function getInitials(name: string) {
   return name
