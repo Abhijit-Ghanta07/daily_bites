@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ROUTES } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 
 export function TopHeader({ onMenuClick }: { onMenuClick: () => void }) {
   const router = useRouter();
@@ -22,11 +23,11 @@ export function TopHeader({ onMenuClick }: { onMenuClick: () => void }) {
           type="button"
           aria-label="Open menu"
           onClick={onMenuClick}
-          className={buttonVariants({ variant: "ghost", size: "icon" })}
+          className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "md:hidden")}
         >
           <Menu />
         </button>
-        <span className="headline-sm text-on-surface">Daily Bites</span>
+        <span className="headline-sm text-on-surface md:hidden">Daily Bites</span>
       </div>
 
       <DropdownMenu>

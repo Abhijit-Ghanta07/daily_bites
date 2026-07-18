@@ -1,4 +1,8 @@
+import Link from "next/link";
+import { Plus } from "lucide-react";
+
 import { MealTypePricingEditor } from "@/components/common/MealTypePricingEditor";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -7,6 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getCustomerMonthlyTotal } from "@/lib/customer-pricing";
+import { ROUTES } from "@/lib/routes";
 import type { CustomerMealType, CustomerPricingMode } from "@/types/customer";
 
 function formatCurrency(amount: number) {
@@ -14,6 +19,7 @@ function formatCurrency(amount: number) {
 }
 
 type CustomerMealTypesCardProps = {
+  customerId: string;
   mealTypes: CustomerMealType[];
   onMealTypesChange: (mealTypes: CustomerMealType[]) => void;
   pricingMode: CustomerPricingMode;
@@ -23,6 +29,7 @@ type CustomerMealTypesCardProps = {
 };
 
 export function CustomerMealTypesCard({
+  customerId,
   mealTypes,
   onMealTypesChange,
   pricingMode,
@@ -46,7 +53,7 @@ export function CustomerMealTypesCard({
           </span>
         </CardAction>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-4">
         <MealTypePricingEditor
           mealTypes={mealTypes}
           onMealTypesChange={onMealTypesChange}
@@ -55,6 +62,14 @@ export function CustomerMealTypesCard({
           combinedMonthlyPrice={combinedMonthlyPrice}
           onCombinedMonthlyPriceChange={onCombinedMonthlyPriceChange}
         />
+
+        <Link
+          href={`${ROUTES.EXTRA_MEAL_ADD}?customerId=${customerId}`}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          <Plus className="size-4" />
+          Add Extra Meal
+        </Link>
       </CardContent>
     </Card>
   );

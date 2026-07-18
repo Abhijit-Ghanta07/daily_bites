@@ -1,26 +1,30 @@
 "use client";
 
-import { DeliveryFilters } from "./_components/DeliveryFilters";
-import { DeliveryHeader } from "./_components/DeliveryHeader";
-import { DeliveryList } from "./_components/DeliveryList";
-import { DeliverySummary } from "./_components/DeliverySummary";
-import { useDeliveryFilters } from "./_hooks/useDeliveryFilters";
+import { DailyDeliveryHeader } from "./_components/DailyDeliveryHeader";
+import { ExtraMealsSection } from "./_components/ExtraMealsSection";
+import { MealTypeChecklist } from "./_components/MealTypeChecklist";
+import { useDailyDeliveryChecklist } from "./_hooks/useDailyDeliveryChecklist";
 
 export default function DeliveriesPage() {
-  const { query, setQuery, mealType, setMealType, filteredDeliveries } =
-    useDeliveryFilters();
+  const { checklist, updateStatus, extraMeals, mealTypes } =
+    useDailyDeliveryChecklist();
 
   return (
     <div className="flex flex-col gap-5 p-4">
-      <DeliveryHeader />
-      <DeliverySummary />
-      <DeliveryFilters
-        query={query}
-        onQueryChange={setQuery}
-        mealType={mealType}
-        onMealTypeChange={setMealType}
-      />
-      <DeliveryList deliveries={filteredDeliveries} />
+      <DailyDeliveryHeader />
+
+      {mealTypes.map((mealType) => (
+        <MealTypeChecklist
+          key={mealType}
+          mealType={mealType}
+          rows={checklist[mealType]}
+          onUpdateStatus={(deliveryId, status) =>
+            updateStatus(mealType, deliveryId, status)
+          }
+        />
+      ))}
+
+      <ExtraMealsSection extraMeals={extraMeals} />
     </div>
   );
 }

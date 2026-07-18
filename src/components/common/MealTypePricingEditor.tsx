@@ -3,6 +3,7 @@
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MEAL_TYPE_BASE_PRICES } from "@/lib/mock-data/meal-type-prices";
 import { cn } from "@/lib/utils";
 import type {
   CustomerMealType,
@@ -28,14 +29,15 @@ export function MealTypePricingEditor({
 }: MealTypePricingEditorProps) {
   function toggleMealStatus(type: CustomerMealType["type"]) {
     onMealTypesChange(
-      mealTypes.map((meal) =>
-        meal.type === type
-          ? {
-              ...meal,
-              status: meal.status === "Active" ? "Stopped" : "Active",
-            }
-          : meal
-      )
+      mealTypes.map((meal) => {
+        if (meal.type !== type) return meal;
+        const nextStatus = meal.status === "Active" ? "Stopped" : "Active";
+        const nextPrice =
+          nextStatus === "Active" && meal.monthlyPrice === 0
+            ? MEAL_TYPE_BASE_PRICES[meal.type]
+            : meal.monthlyPrice;
+        return { ...meal, status: nextStatus, monthlyPrice: nextPrice };
+      })
     );
   }
 

@@ -1,11 +1,11 @@
 import { MealPlanHeader } from "./_components/MealPlanHeader";
-import { MealTypeOverviewList } from "./_components/MealTypeOverviewList";
+import { MealPlanOverviewList } from "./_components/MealPlanOverviewList";
 
 export default function MealPlansPage() {
   return (
     <div className="flex flex-col gap-5 p-4">
       <MealPlanHeader />
-      <MealTypeOverviewList />
+      <MealPlanOverviewList />
     </div>
   );
 }

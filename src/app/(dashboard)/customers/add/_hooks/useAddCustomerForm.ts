@@ -3,13 +3,18 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { MEAL_TYPE_BASE_PRICES } from "@/lib/mock-data/meal-type-prices";
 import { ROUTES } from "@/lib/routes";
 import type { CustomerMealType, CustomerPricingMode } from "@/types/customer";
 import { createCustomer } from "../_query/createCustomer";
 
 const DEFAULT_MEAL_TYPES: CustomerMealType[] = [
   { type: "Breakfast", status: "Stopped", monthlyPrice: 0 },
-  { type: "Lunch", status: "Active", monthlyPrice: 0 },
+  {
+    type: "Lunch",
+    status: "Active",
+    monthlyPrice: MEAL_TYPE_BASE_PRICES.Lunch,
+  },
   { type: "Dinner", status: "Stopped", monthlyPrice: 0 },
 ];
 
