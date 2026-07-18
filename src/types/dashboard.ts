@@ -1,5 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
+import type { DeliveryStatus, MealType } from "@/types/delivery";
+
 export type MealSummaryItem = {
   label: string;
   value: number;
@@ -11,12 +13,9 @@ export type QuickAction = {
   icon: LucideIcon;
 };
 
-export type DeliveryStatus = "Scheduled" | "Out for delivery";
-
 export type UpcomingDelivery = {
   customer: string;
-  plan: string;
-  time: string;
+  mealType: MealType;
   status: DeliveryStatus;
 };
 

@@ -4,6 +4,7 @@ import {
   History,
   LayoutDashboard,
   Receipt,
+  ShieldCheck,
   Truck,
   UserRound,
   Users,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { ROUTES } from "@/lib/routes";
+import type { Role } from "@/types/auth";
 
 export type NavItem = {
   label: string;
@@ -18,25 +20,60 @@ export type NavItem = {
   icon: LucideIcon;
 };
 
-export const PRIMARY_NAV_ITEMS: NavItem[] = [
-  { label: "Dashboard", href: ROUTES.DASHBOARD, icon: LayoutDashboard },
-  { label: "Customers", href: ROUTES.CUSTOMERS, icon: Users },
-  { label: "Deliveries", href: ROUTES.DELIVERIES, icon: Truck },
-  { label: "Meal Plans", href: ROUTES.MEAL_PLANS, icon: UtensilsCrossed },
-  { label: "Invoices", href: ROUTES.INVOICES, icon: Receipt },
-];
+/**
+ * Role-based sidebar map, mirroring lib/routes.ts: one explicit item list
+ * per role, each pointing into that role's route tree. This is the visible
+ * face of the middleware's canAccessPath policy — keep the two in sync.
+ */
+export const NAV_ITEMS: Record<Role, NavItem[]> = {
+  ADMIN: [
+    { label: "Dashboard", href: ROUTES.VENDOR.DASHBOARD, icon: LayoutDashboard },
+    { label: "Customers", href: ROUTES.VENDOR.CUSTOMERS, icon: Users },
+    { label: "Deliveries", href: ROUTES.VENDOR.DELIVERIES, icon: Truck },
+    { label: "Meal Plans", href: ROUTES.VENDOR.MEAL_PLANS, icon: UtensilsCrossed },
+    { label: "Invoices", href: ROUTES.VENDOR.INVOICES, icon: Receipt },
+    { label: "Delivery History", href: ROUTES.VENDOR.DELIVERY_HISTORY, icon: History },
+    { label: "Analytics", href: ROUTES.VENDOR.ANALYTICS, icon: BarChart3 },
+    { label: "Vendors & Staff", href: ROUTES.ADMIN.USERS, icon: ShieldCheck },
+    { label: "Profile", href: ROUTES.VENDOR.PROFILE, icon: UserRound },
+  ],
 
-export const ALL_NAV_ITEMS: NavItem[] = [
-  ...PRIMARY_NAV_ITEMS,
-  { label: "Delivery History", href: ROUTES.DELIVERY_HISTORY, icon: History },
-  { label: "Analytics", href: ROUTES.ANALYTICS, icon: BarChart3 },
-  { label: "Profile", href: ROUTES.PROFILE, icon: UserRound },
-];
+  VENDOR: [
+    { label: "Dashboard", href: ROUTES.VENDOR.DASHBOARD, icon: LayoutDashboard },
+    { label: "Customers", href: ROUTES.VENDOR.CUSTOMERS, icon: Users },
+    { label: "Deliveries", href: ROUTES.VENDOR.DELIVERIES, icon: Truck },
+    { label: "Meal Plans", href: ROUTES.VENDOR.MEAL_PLANS, icon: UtensilsCrossed },
+    { label: "Invoices", href: ROUTES.VENDOR.INVOICES, icon: Receipt },
+    { label: "Delivery History", href: ROUTES.VENDOR.DELIVERY_HISTORY, icon: History },
+    { label: "Analytics", href: ROUTES.VENDOR.ANALYTICS, icon: BarChart3 },
+    { label: "Profile", href: ROUTES.VENDOR.PROFILE, icon: UserRound },
+  ],
+
+  STAFF: [
+    { label: "Dashboard", href: ROUTES.STAFF.DASHBOARD, icon: LayoutDashboard },
+    { label: "Customers", href: ROUTES.STAFF.CUSTOMERS, icon: Users },
+    { label: "Deliveries", href: ROUTES.STAFF.DELIVERIES, icon: Truck },
+    { label: "Delivery History", href: ROUTES.STAFF.DELIVERY_HISTORY, icon: History },
+    { label: "Profile", href: ROUTES.STAFF.PROFILE, icon: UserRound },
+  ],
+};
+
+// While the session is still hydrating (role null/undefined), the most
+// restrictive list is shown; a mid-hydration click simply gets re-routed by
+// the middleware once the real role is known.
+export function getNavItems(role: Role | null | undefined): NavItem[] {
+  return NAV_ITEMS[role ?? "STAFF"];
+}
+
+// The mobile bottom bar shows the first few items only.
+export function getPrimaryNavItems(role: Role | null | undefined): NavItem[] {
+  return getNavItems(role).slice(0, 5);
+}
 
 /**
  * Only the most specific matching href is "active". Without this, a nested
- * route like /deliveries/history would match both "Deliveries" (a prefix)
- * and "Delivery History" (the exact route) at the same time.
+ * route like /vendor/deliveries/history would match both "Deliveries" (a
+ * prefix) and "Delivery History" (the exact route) at the same time.
  */
 export function getActiveNavHref(pathname: string, items: NavItem[]) {
   let bestMatch: string | null = null;

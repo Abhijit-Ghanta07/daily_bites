@@ -17,6 +17,7 @@ export function LoginForm() {
     onSubmit,
     showPassword,
     toggleShowPassword,
+    loginError,
     formState: { errors, isSubmitting },
   } = useLoginForm();
 
@@ -24,6 +25,12 @@ export function LoginForm() {
     <Card className="mt-8 [--card-spacing:--spacing(6)]">
       <CardContent>
         <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
+          {loginError && (
+            <p className="body-sm rounded-md bg-error-container px-3 py-2 text-on-error-container">
+              {loginError}
+            </p>
+          )}
+
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="email">Email</Label>
             <div className="relative">

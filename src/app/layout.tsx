@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist_Mono, Inter, Manrope } from "next/font/google";
 import "./globals.css";
 
+import { QueryProvider } from "@/providers/QueryProvider";
+
 const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
@@ -32,7 +34,13 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${manrope.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla's
+          cz-shortcut-listen) inject attributes into <body> before React
+          hydrates, triggering false-positive mismatch warnings. This only
+          suppresses attribute diffs on <body> itself, not its children. */}
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   );
 }

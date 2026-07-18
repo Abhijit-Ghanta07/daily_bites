@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -12,8 +12,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { ALL_NAV_ITEMS, getActiveNavHref } from "@/lib/nav-items";
-import { ROUTES } from "@/lib/routes";
+import { useLogout } from "@/hooks/useLogout";
+import { useRole } from "@/hooks/useRole";
+import { getActiveNavHref, getNavItems } from "@/lib/nav-items";
 import { cn } from "@/lib/utils";
 
 export function NavSheet({
@@ -24,12 +25,14 @@ export function NavSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const activeHref = getActiveNavHref(pathname, ALL_NAV_ITEMS);
+  const doLogout = useLogout();
+  const role = useRole();
+  const navItems = getNavItems(role);
+  const activeHref = getActiveNavHref(pathname, navItems);
 
   function logout() {
     onOpenChange(false);
-    router.push(ROUTES.LOGIN);
+    doLogout();
   }
 
   return (
@@ -40,7 +43,7 @@ export function NavSheet({
         </SheetHeader>
 
         <nav className="flex flex-col gap-1 px-2">
-          {ALL_NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = item.href === activeHref;
             const Icon = item.icon;
 

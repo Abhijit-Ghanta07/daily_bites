@@ -1,0 +1,79 @@
+"use client";
+
+import Link from "next/link";
+
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { useRole } from "@/hooks/useRole";
+import { getCommonRoutesForRole } from "@/lib/auth/roles";
+import { cn } from "@/lib/utils";
+import type { UpcomingDelivery } from "@/types/dashboard";
+import { formatDeliveryStatus, formatMealType } from "@/types/delivery";
+
+type UpcomingDeliveriesCardProps = {
+  deliveries: UpcomingDelivery[];
+  loading?: boolean;
+};
+
+export function UpcomingDeliveriesCard({
+  deliveries,
+  loading,
+}: UpcomingDeliveriesCardProps) {
+  const routes = getCommonRoutesForRole(useRole());
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Upcoming Deliveries</CardTitle>
+        <CardAction>
+          <Link href={routes.DELIVERIES} className="label-md text-primary">
+            View all
+          </Link>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        {loading ? (
+          <p className="body-sm text-on-surface-variant">
+            Loading deliveries…
+          </p>
+        ) : deliveries.length === 0 ? (
+          <p className="body-sm text-on-surface-variant">
+            No deliveries in progress right now.
+          </p>
+        ) : (
+          deliveries.map((delivery, index) => (
+            <div
+              key={`${delivery.customer}-${delivery.mealType}-${index}`}
+              className={cn(
+                "flex items-center justify-between pb-3",
+                index < deliveries.length - 1 && "border-b border-border"
+              )}
+            >
+              <div>
+                <p className="body-md text-on-surface">{delivery.customer}</p>
+                <p className="body-sm text-on-surface-variant">
+                  {formatMealType(delivery.mealType)}
+                </p>
+              </div>
+              <span
+                className={cn(
+                  "label-sm rounded-full px-2.5 py-1",
+                  delivery.status === "OUT_FOR_DELIVERY"
+                    ? "bg-primary-container/15 text-primary"
+                    : "bg-muted text-on-surface-variant"
+                )}
+              >
+                {formatDeliveryStatus(delivery.status)}
+              </span>
+            </div>
+          ))
+        )}
+      </CardContent>
+    </Card>
+  );
+}

@@ -1,9 +1,17 @@
-import type { LoginFormValues } from "../_types/login-types";
+"use client";
 
-/**
- * TODO: replace with a real API call (axios) once the auth endpoint exists.
- */
-export async function loginRequest(values: LoginFormValues) {
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  return { success: true as const, email: values.email };
+import { useMutation } from "@tanstack/react-query";
+
+import { useAuthStore } from "@/services/store/auth-store";
+import { loginRequest } from "./login-api";
+
+export function useLoginMutation() {
+  const setSession = useAuthStore((state) => state.setSession);
+
+  return useMutation({
+    mutationFn: loginRequest,
+    onSuccess: ({ user, token }) => {
+      setSession(user, token);
+    },
+  });
 }

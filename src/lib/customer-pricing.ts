@@ -1,46 +1,34 @@
-import type { Customer } from "@/types/customer";
+import type { CustomerSubscriptionFormValues } from "@/types/customer";
 import type { MealType } from "@/types/delivery";
 
-type CustomerMealPricing = Pick<
-  Customer,
-  "mealTypes" | "pricingMode" | "combinedMonthlyPrice"
->;
-
-export function getCustomerMonthlyTotal(customer: CustomerMealPricing): number {
-  if (customer.pricingMode === "combined") {
-    return customer.combinedMonthlyPrice;
+export function getCustomerMonthlyTotal(subscription: CustomerSubscriptionFormValues): number {
+  if (subscription.pricingMethod === "MONTHLY") {
+    return subscription.combinedMonthlyPrice;
   }
 
-  return customer.mealTypes
-    .filter((meal) => meal.status === "Active")
+  return subscription.mealTypes
+    .filter((meal) => meal.active)
     .reduce((sum, meal) => sum + meal.monthlyPrice, 0);
 }
 
-export function getActiveMealTypes(
-  customer: Pick<Customer, "mealTypes">
-): MealType[] {
-  return customer.mealTypes
-    .filter((meal) => meal.status === "Active")
-    .map((meal) => meal.type);
+export function getActiveMealTypes(subscription: Pick<CustomerSubscriptionFormValues, "mealTypes">): MealType[] {
+  return subscription.mealTypes.filter((meal) => meal.active).map((meal) => meal.type);
 }
 
 /**
  * How much of a customer's monthly bill is attributable to a single meal
- * type. For individual pricing this is just that meal's own price; for
- * combined pricing the total is split evenly across active meals.
+ * type. For PER_MEAL pricing this is just that meal's own price; for MONTHLY
+ * pricing the total is split evenly across active meals.
  */
-export function getMealContribution(
-  customer: CustomerMealPricing,
-  type: MealType
-): number {
-  const meal = customer.mealTypes.find((item) => item.type === type);
-  if (!meal || meal.status !== "Active") {
+export function getMealContribution(subscription: CustomerSubscriptionFormValues, type: MealType): number {
+  const meal = subscription.mealTypes.find((item) => item.type === type);
+  if (!meal || !meal.active) {
     return 0;
   }
 
-  if (customer.pricingMode === "combined") {
-    const activeCount = getActiveMealTypes(customer).length;
-    return activeCount > 0 ? customer.combinedMonthlyPrice / activeCount : 0;
+  if (subscription.pricingMethod === "MONTHLY") {
+    const activeCount = getActiveMealTypes(subscription).length;
+    return activeCount > 0 ? subscription.combinedMonthlyPrice / activeCount : 0;
   }
 
   return meal.monthlyPrice;

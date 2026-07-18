@@ -4,16 +4,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
-import { PRIMARY_NAV_ITEMS, getActiveNavHref } from "@/lib/nav-items";
+import { useRole } from "@/hooks/useRole";
+import { getActiveNavHref, getPrimaryNavItems } from "@/lib/nav-items";
 
 export function BottomNav() {
   const pathname = usePathname();
-  const activeHref = getActiveNavHref(pathname, PRIMARY_NAV_ITEMS);
+  const role = useRole();
+  const navItems = getPrimaryNavItems(role);
+  const activeHref = getActiveNavHref(pathname, navItems);
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-container-lowest md:hidden">
-      <div className="grid h-16 grid-cols-5">
-        {PRIMARY_NAV_ITEMS.map((item) => {
+      <div
+        className="grid h-16"
+        style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
+      >
+        {navItems.map((item) => {
           const active = item.href === activeHref;
           const Icon = item.icon;
 

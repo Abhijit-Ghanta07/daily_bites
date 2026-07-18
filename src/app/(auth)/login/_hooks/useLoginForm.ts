@@ -5,14 +5,16 @@ import { useRouter } from "next/navigation";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { ROUTES } from "@/lib/routes";
+import { getHomeRouteForRole } from "@/lib/auth/roles";
+import { ApiError } from "@/services/interceptor";
 import { loginSchema } from "../_schema/login-schema";
-import { loginRequest } from "../_query/login-query";
+import { useLoginMutation } from "../_query/login-query";
 import type { LoginFormValues } from "../_types/login-types";
 
 export function useLoginForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const loginMutation = useLoginMutation();
 
   const form = useForm<LoginFormValues>({
     // Double-cast needed: zod 4.4.x and @hookform/resolvers 5.4.0 have a
@@ -24,14 +26,26 @@ export function useLoginForm() {
   });
 
   async function submitLogin(values: LoginFormValues) {
-    await loginRequest(values);
-    router.push(ROUTES.DASHBOARD);
+    try {
+      const { user } = await loginMutation.mutateAsync(values);
+      // Admins land on their console, vendors/staff on the dashboard.
+      router.push(getHomeRouteForRole(user.role));
+    } catch {
+      // error state is surfaced via loginMutation.error below
+    }
   }
+
+  const loginError = loginMutation.error
+    ? loginMutation.error instanceof ApiError
+      ? loginMutation.error.message
+      : "Unable to sign in. Please try again."
+    : null;
 
   return {
     ...form,
     onSubmit: form.handleSubmit(submitLogin),
     showPassword,
     toggleShowPassword: () => setShowPassword((prev) => !prev),
+    loginError,
   };
 }
