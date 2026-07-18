@@ -6,11 +6,11 @@ import { queryKeys } from "@/lib/query-keys";
 import { createExtraMeal, getCustomers, getMealPlans } from "./extra-meal-api";
 
 export function useCustomersQuery() {
-  return useQuery({ queryKey: queryKeys.customers, queryFn: getCustomers });
+  return useQuery({ queryKey: queryKeys.customers(), queryFn: () => getCustomers() });
 }
 
 export function useMealPlansQuery() {
-  return useQuery({ queryKey: queryKeys.mealPlans, queryFn: getMealPlans });
+  return useQuery({ queryKey: queryKeys.mealPlans(), queryFn: () => getMealPlans() });
 }
 
 export function useCreateExtraMealMutation() {

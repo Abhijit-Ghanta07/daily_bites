@@ -1,4 +1,5 @@
 import type { Role } from "@/types/auth";
+import type { CustomerStatus } from "@/types/customer";
 import type { InvoiceStatus } from "@/types/invoice";
 import type { SubscriptionStatus } from "@/types/subscription";
 
@@ -14,28 +15,41 @@ import type { SubscriptionStatus } from "@/types/subscription";
 export const queryKeys = {
   me: ["auth", "me"] as const,
 
-  customers: ["customers"] as const,
+  customers: (filters?: { search?: string; status?: CustomerStatus; sortBy?: string }) =>
+    filters && Object.values(filters).some((value) => value !== undefined)
+      ? (["customers", filters] as const)
+      : (["customers"] as const),
   customer: (id: number) => ["customers", id] as const,
 
-  subscriptions: (status?: SubscriptionStatus) =>
-    status ? (["subscriptions", { status }] as const) : (["subscriptions"] as const),
+  subscriptions: (filters?: { status?: SubscriptionStatus; mealType?: string; search?: string }) =>
+    filters && Object.values(filters).some((value) => value !== undefined)
+      ? (["subscriptions", filters] as const)
+      : (["subscriptions"] as const),
   activeSubscription: (customerId: number) => ["subscriptions", "active", customerId] as const,
 
-  mealPlans: ["meal-plans"] as const,
+  mealPlans: (search?: string) => (search ? (["meal-plans", { search }] as const) : (["meal-plans"] as const)),
 
-  deliveryChecklist: (date: string) => ["delivery-logs", "checklist", date] as const,
-  deliveryHistory: (from: string, to: string) => ["delivery-logs", "history", from, to] as const,
+  deliveryChecklist: (date: string, filters?: { search?: string; sortBy?: string }) =>
+    filters && Object.values(filters).some((value) => value !== undefined)
+      ? (["delivery-logs", "checklist", date, filters] as const)
+      : (["delivery-logs", "checklist", date] as const),
+  deliveryHistory: (from: string, to: string, filters?: { search?: string }) =>
+    filters && Object.values(filters).some((value) => value !== undefined)
+      ? (["delivery-logs", "history", from, to, filters] as const)
+      : (["delivery-logs", "history", from, to] as const),
 
   extraMeals: (date: string) => ["extra-meals", date] as const,
 
-  invoices: (filters?: { status?: InvoiceStatus; from?: string; to?: string }) =>
+  invoices: (filters?: { status?: InvoiceStatus; from?: string; to?: string; search?: string; sortBy?: string }) =>
     filters && Object.values(filters).some((value) => value !== undefined)
       ? (["invoices", filters] as const)
       : (["invoices"] as const),
+  customerInvoices: (customerId: number) => ["invoices", "customer", customerId] as const,
+  invoiceDetail: (id: number) => ["invoices", "detail", id] as const,
 
   analyticsOverview: ["analytics", "overview"] as const,
 
-  users: (filters?: { role?: Role; vendorId?: number }) =>
+  users: (filters?: { role?: Role; vendorId?: number; search?: string; sortBy?: string }) =>
     filters && Object.values(filters).some((value) => value !== undefined)
       ? (["users", filters] as const)
       : (["users"] as const),

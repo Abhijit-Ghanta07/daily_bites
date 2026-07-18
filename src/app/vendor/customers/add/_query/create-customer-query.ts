@@ -6,7 +6,7 @@ import { queryKeys } from "@/lib/query-keys";
 import { createCustomerWithSubscription, getMealPlans } from "./create-customer-api";
 
 export function useMealPlansQuery() {
-  return useQuery({ queryKey: queryKeys.mealPlans, queryFn: getMealPlans });
+  return useQuery({ queryKey: queryKeys.mealPlans(), queryFn: () => getMealPlans() });
 }
 
 export function useCreateCustomerMutation() {
@@ -15,7 +15,7 @@ export function useCreateCustomerMutation() {
   return useMutation({
     mutationFn: createCustomerWithSubscription,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.customers });
+      queryClient.invalidateQueries({ queryKey: queryKeys.customers() });
       queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions() });
     },
   });

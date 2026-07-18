@@ -2,6 +2,7 @@
 
 import { ApiError } from "@/services/interceptor";
 import type { Delivery, DeliveryStatus, MealType } from "@/types/delivery";
+import type { GetChecklistFilters } from "../_query/deliveries-api";
 import {
   useDeliveryChecklistQuery,
   useUpdateDeliveryLogMutation,
@@ -13,10 +14,10 @@ function getTodayDate() {
   return new Date().toISOString().slice(0, 10);
 }
 
-export function useDailyDeliveryChecklist() {
+export function useDailyDeliveryChecklist(filters: GetChecklistFilters = {}) {
   const today = getTodayDate();
 
-  const { data, isLoading, error } = useDeliveryChecklistQuery(today);
+  const { data, isLoading, error } = useDeliveryChecklistQuery(today, filters);
   const updateDeliveryLogMutation = useUpdateDeliveryLogMutation();
 
   const checklist: Record<MealType, Delivery[]> = {
@@ -40,9 +41,24 @@ export function useDailyDeliveryChecklist() {
     }
   }
 
+  // The backend has no bulk-update endpoint, so this fires one PATCH per
+  // delivery and reports how many failed rather than rolling anything back.
+  async function bulkUpdateStatus(
+    deliveryIds: number[],
+    status: DeliveryStatus
+  ): Promise<string | null> {
+    const results = await Promise.allSettled(
+      deliveryIds.map((id) => updateDeliveryLogMutation.mutateAsync({ id, input: { status } }))
+    );
+    const failedCount = results.filter((result) => result.status === "rejected").length;
+    if (failedCount === 0) return null;
+    return `Failed to update ${failedCount} of ${deliveryIds.length} deliveries.`;
+  }
+
   return {
     checklist,
     updateStatus,
+    bulkUpdateStatus,
     mealTypes: MEAL_TYPES,
     loading: isLoading,
     error,

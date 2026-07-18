@@ -27,7 +27,7 @@ export function useActiveSubscriptionQuery(customerId: number) {
 }
 
 export function useMealPlansQuery() {
-  return useQuery({ queryKey: queryKeys.mealPlans, queryFn: getMealPlans });
+  return useQuery({ queryKey: queryKeys.mealPlans(), queryFn: () => getMealPlans() });
 }
 
 export function useUpdateCustomerMutation() {
@@ -36,7 +36,7 @@ export function useUpdateCustomerMutation() {
   return useMutation({
     mutationFn: updateCustomerWithSubscription,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.customers });
+      queryClient.invalidateQueries({ queryKey: queryKeys.customers() });
       queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions() });
     },
   });

@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 
+import { CustomerCombobox } from "@/components/common/CustomerCombobox";
+import { DatePicker } from "@/components/common/DatePicker";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -21,6 +23,22 @@ import {
   useGenerateInvoiceMutation,
 } from "./_query/generate-invoice-query";
 
+function formatCurrency(amount: number) {
+  return `₹${amount.toLocaleString("en-IN")}`;
+}
+
+type CustomItemRow = {
+  key: string;
+  description: string;
+  amount: string;
+};
+
+let rowKeySeq = 0;
+function createRow(): CustomItemRow {
+  rowKeySeq += 1;
+  return { key: `item-${rowKeySeq}`, description: "", amount: "" };
+}
+
 export default function AddInvoicePage() {
   const router = useRouter();
 
@@ -30,12 +48,36 @@ export default function AddInvoicePage() {
   const [customerId, setCustomerId] = useState<number | "">("");
   const [periodStart, setPeriodStart] = useState("");
   const [periodEnd, setPeriodEnd] = useState("");
+  const [customItems, setCustomItems] = useState<CustomItemRow[]>([]);
+
+  function addCustomItem() {
+    setCustomItems((rows) => [...rows, createRow()]);
+  }
+
+  function updateCustomItem(key: string, patch: Partial<Pick<CustomItemRow, "description" | "amount">>) {
+    setCustomItems((rows) => rows.map((row) => (row.key === key ? { ...row, ...patch } : row)));
+  }
+
+  function removeCustomItem(key: string) {
+    setCustomItems((rows) => rows.filter((row) => row.key !== key));
+  }
+
+  const parsedCustomItems = customItems
+    .map((row) => ({ description: row.description.trim(), amount: Number(row.amount) }))
+    .filter((row) => row.description.length > 0 && Number.isFinite(row.amount) && row.amount !== 0);
+
+  const customItemsTotal = parsedCustomItems.reduce((sum, row) => sum + row.amount, 0);
 
   async function handleSubmit() {
     if (!customerId || !periodStart || !periodEnd) return;
 
     try {
-      await generateInvoiceMutation.mutateAsync({ customerId, periodStart, periodEnd });
+      await generateInvoiceMutation.mutateAsync({
+        customerId,
+        periodStart,
+        periodEnd,
+        customItems: parsedCustomItems.length > 0 ? parsedCustomItems : undefined,
+      });
       router.push(ROUTES.VENDOR.INVOICES);
     } catch {
       // error state is surfaced via generateInvoiceMutation.error below
@@ -62,14 +104,7 @@ export default function AddInvoicePage() {
         >
           <ArrowLeft className="size-4" />
         </Link>
-        <div>
-          <h1 className="headline-lg-mobile text-on-surface">
-            Generate Invoice
-          </h1>
-          <p className="body-md text-on-surface-variant">
-            Bill a customer for a subscription period
-          </p>
-        </div>
+        <h1 className="headline-lg-mobile text-on-surface">Generate Invoice</h1>
       </div>
 
       <Card>
@@ -79,47 +114,97 @@ export default function AddInvoicePage() {
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="invoice-customer">Customer</Label>
-            <select
+            <CustomerCombobox
               id="invoice-customer"
+              customers={customers ?? []}
               value={customerId}
-              disabled={customersLoading}
-              onChange={(event) =>
-                setCustomerId(
-                  event.target.value ? Number(event.target.value) : ""
-                )
-              }
-              className="h-11 w-full rounded-lg border border-input bg-muted px-3.5 py-2.5 text-base outline-none transition-colors focus-visible:border-ring focus-visible:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 md:text-sm dark:bg-input/30"
-            >
-              <option value="">
-                {customersLoading ? "Loading customers…" : "Select a customer"}
-              </option>
-              {(customers ?? []).map((customer) => (
-                <option key={customer.id} value={customer.id}>
-                  {customer.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="invoice-period-start">Period Start</Label>
-            <Input
-              id="invoice-period-start"
-              type="date"
-              value={periodStart}
-              onChange={(event) => setPeriodStart(event.target.value)}
+              onChange={setCustomerId}
+              loading={customersLoading}
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="invoice-period-end">Period End</Label>
-            <Input
-              id="invoice-period-end"
-              type="date"
-              value={periodEnd}
-              onChange={(event) => setPeriodEnd(event.target.value)}
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="invoice-period-start">Period Start</Label>
+              <DatePicker
+                id="invoice-period-start"
+                value={periodStart}
+                onChange={setPeriodStart}
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="invoice-period-end">Period End</Label>
+              <DatePicker
+                id="invoice-period-end"
+                value={periodEnd}
+                onChange={setPeriodEnd}
+              />
+            </div>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Additional Items</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <p className="body-sm text-on-surface-variant">
+            Optional extra charges or adjustments, billed on top of the subscription and extra
+            meals for this period.
+          </p>
+
+          {customItems.map((row) => (
+            <div key={row.key} className="flex items-end gap-2">
+              <div className="flex flex-1 flex-col gap-1.5">
+                <Label htmlFor={`item-desc-${row.key}`}>Description</Label>
+                <Input
+                  id={`item-desc-${row.key}`}
+                  placeholder="e.g. Late delivery fee"
+                  value={row.description}
+                  onChange={(event) => updateCustomItem(row.key, { description: event.target.value })}
+                />
+              </div>
+              <div className="flex w-28 shrink-0 flex-col gap-1.5">
+                <Label htmlFor={`item-amount-${row.key}`}>Price</Label>
+                <Input
+                  id={`item-amount-${row.key}`}
+                  type="number"
+                  placeholder="0"
+                  value={row.amount}
+                  onChange={(event) => updateCustomItem(row.key, { amount: event.target.value })}
+                />
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Remove item"
+                onClick={() => removeCustomItem(row.key)}
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            </div>
+          ))}
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="w-fit"
+            onClick={addCustomItem}
+          >
+            <Plus className="size-4" />
+            Add Item
+          </Button>
+
+          {parsedCustomItems.length > 0 && (
+            <div className="flex items-center justify-between border-t border-border pt-3">
+              <span className="label-md text-on-surface">Additional items total</span>
+              <span className="body-md text-on-surface">{formatCurrency(customItemsTotal)}</span>
+            </div>
+          )}
         </CardContent>
       </Card>
 

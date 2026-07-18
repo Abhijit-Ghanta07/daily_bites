@@ -5,14 +5,27 @@ export type GetInvoicesFilters = {
   status?: InvoiceStatus;
   from?: string;
   to?: string;
+  search?: string;
+  sortBy?: string;
 };
 
 // The backend's global list endpoint nests the customer relation; map it to
-// the flat customerName the frontend Invoice type carries.
-type InvoiceWithoutCustomerName = Omit<Invoice, "customerName">;
-type RawInvoiceListItem = InvoiceWithoutCustomerName & { customer: { name: string } };
+// the flat customer fields the frontend Invoice type carries.
+type InvoiceWithoutCustomerFields = Omit<
+  Invoice,
+  "customerName" | "customerPhone" | "customerEmail" | "customerAddress"
+>;
+type RawInvoiceListItem = InvoiceWithoutCustomerFields & {
+  customer: { name: string; phone: string | null; email: string | null; address: string | null };
+};
 
 export const getInvoices = async (filters: GetInvoicesFilters = {}) => {
   const raw = await unwrap<RawInvoiceListItem[]>(authApi.get("/invoices", { params: filters }));
-  return raw.map((invoice) => ({ ...invoice, customerName: invoice.customer.name }));
+  return raw.map((invoice) => ({
+    ...invoice,
+    customerName: invoice.customer.name,
+    customerPhone: invoice.customer.phone,
+    customerEmail: invoice.customer.email,
+    customerAddress: invoice.customer.address,
+  }));
 };

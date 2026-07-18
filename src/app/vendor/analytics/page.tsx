@@ -21,12 +21,7 @@ export default function AnalyticsPage() {
 
   return (
     <div className="flex flex-col gap-5 p-4">
-      <div>
-        <h1 className="headline-lg-mobile text-on-surface">Analytics</h1>
-        <p className="body-md text-on-surface-variant">
-          Revenue, plan popularity, and customer activity
-        </p>
-      </div>
+      <h1 className="headline-lg-mobile text-on-surface">Analytics</h1>
 
       {error ? (
         <div className="flex items-center justify-between rounded-lg border border-border bg-card p-4">

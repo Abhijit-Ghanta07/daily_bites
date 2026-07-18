@@ -49,12 +49,7 @@ export default function EditCustomerPage() {
 
   return (
     <div className="flex flex-col gap-5 p-4">
-      <div>
-        <h1 className="headline-lg-mobile text-on-surface">Edit Customer</h1>
-        <p className="body-md text-on-surface-variant">
-          Update profile details and meal plan for this customer
-        </p>
-      </div>
+      <h1 className="headline-lg-mobile text-on-surface">Edit Customer</h1>
 
       <EditCustomerForm customer={customer} />
     </div>

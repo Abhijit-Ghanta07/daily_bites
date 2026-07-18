@@ -10,6 +10,8 @@ export type AdminUser = AuthUser & {
 export type GetUsersFilters = {
   role?: Role;
   vendorId?: number;
+  search?: string;
+  sortBy?: string;
 };
 
 export const getUsers = (filters: GetUsersFilters = {}) =>

@@ -11,7 +11,7 @@ export function useCreateMealPlanMutation() {
   return useMutation({
     mutationFn: createMealPlan,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.mealPlans });
+      queryClient.invalidateQueries({ queryKey: queryKeys.mealPlans() });
     },
   });
 }

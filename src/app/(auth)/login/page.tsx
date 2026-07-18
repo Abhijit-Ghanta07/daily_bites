@@ -16,9 +16,6 @@ export default function LoginPage() {
             priority
           />
           <h1 className="headline-lg-mobile text-on-surface">Welcome back</h1>
-          <p className="body-md text-on-surface-variant">
-            Sign in to manage your deliveries
-          </p>
         </div>
 
         <LoginForm />

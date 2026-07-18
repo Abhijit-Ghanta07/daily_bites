@@ -51,7 +51,7 @@ export function RevenueStatCard({
               className={cn(
                 "label-sm rounded-full px-2 py-0.5",
                 delta >= 0
-                  ? "bg-primary-container/15 text-primary"
+                  ? "bg-success-container text-on-success-container"
                   : "bg-error-container text-on-error-container"
               )}
             >

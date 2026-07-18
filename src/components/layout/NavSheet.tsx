@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { LogOut, Utensils } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -39,7 +39,10 @@ export function NavSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="left">
         <SheetHeader>
-          <SheetTitle>Daily Bites</SheetTitle>
+          <SheetTitle className="flex items-center gap-2 text-primary">
+            <Utensils className="size-5 shrink-0" />
+            Daily Bites
+          </SheetTitle>
         </SheetHeader>
 
         <nav className="flex flex-col gap-1 px-2">

@@ -1,7 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { Search } from "lucide-react";
+import { useState } from "react";
 
+import { Input } from "@/components/ui/input";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { CUSTOMER_STATUS_STYLES, getInitials } from "@/lib/customer-display";
 import { getMealContribution } from "@/lib/customer-pricing";
 import { ROUTES } from "@/lib/routes";
@@ -9,7 +13,7 @@ import { cn } from "@/lib/utils";
 import type { Customer, CustomerSubscriptionFormValues } from "@/types/customer";
 import type { MealPlan } from "@/types/meal-plan";
 import type { Subscription } from "@/types/subscription";
-import { useActiveSubscriptionsQuery, useCustomersQuery } from "../_query/meal-plan-details-query";
+import { useActiveSubscriptionsQuery } from "../_query/meal-plan-details-query";
 
 function formatCurrency(amount: number) {
   return `₹${amount.toLocaleString("en-IN")}`;
@@ -39,35 +43,48 @@ type MealTypeSubscriberListProps = {
 };
 
 export function MealTypeSubscriberList({ plan }: MealTypeSubscriberListProps) {
-  const { data: subscriptions, isLoading: subscriptionsLoading } = useActiveSubscriptionsQuery();
-  const { data: customers, isLoading: customersLoading } = useCustomersQuery();
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(query);
+  const mealType = plan.mealType;
+
+  const { data: subscriptions, isLoading: loading } = useActiveSubscriptionsQuery(
+    mealType !== null
+      ? { mealType, search: debouncedQuery.trim() || undefined }
+      : undefined
+  );
+
+  const subscribers: Subscriber[] =
+    mealType === null
+      ? []
+      : (subscriptions ?? [])
+          .filter((subscription): subscription is Subscription & { customer: Customer } =>
+            Boolean(subscription.customer)
+          )
+          .map((subscription) => ({
+            customer: subscription.customer,
+            contribution: getMealContribution(toSubscriptionFormValues(subscription), mealType),
+          }));
 
   // Custom plans (mealType === null) have no subscribers/revenue at all —
   // matches the old asMealType guard's intent of skipping this section.
-  if (plan.mealType === null) {
+  if (mealType === null) {
     return null;
   }
 
-  const mealType = plan.mealType;
-  const loading = subscriptionsLoading || customersLoading;
-
-  const subscribers: Subscriber[] = (subscriptions ?? [])
-    .filter((subscription) =>
-      subscription.meals.some((meal) => meal.mealType === mealType)
-    )
-    .map((subscription) => {
-      const customer = (customers ?? []).find((item) => item.id === subscription.customerId);
-      if (!customer) return null;
-      return {
-        customer,
-        contribution: getMealContribution(toSubscriptionFormValues(subscription), mealType),
-      };
-    })
-    .filter((entry): entry is Subscriber => entry !== null);
-
   return (
-    <div>
-      <h2 className="label-md mb-2 text-on-surface-variant">Subscribers</h2>
+    <div className="flex flex-col gap-2">
+      <h2 className="label-md text-on-surface-variant">Subscribers</h2>
+
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          type="search"
+          placeholder="Search subscribers by name"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className="pl-10"
+        />
+      </div>
 
       {loading ? (
         <p className="body-sm rounded-lg border border-border bg-card p-4 text-center text-on-surface-variant">
@@ -75,14 +92,16 @@ export function MealTypeSubscriberList({ plan }: MealTypeSubscriberListProps) {
         </p>
       ) : subscribers.length === 0 ? (
         <p className="body-sm rounded-lg border border-border bg-card p-4 text-center text-on-surface-variant">
-          No customers have {mealType.toLowerCase()} active right now.
+          {query
+            ? "No subscribers match your search."
+            : `No customers have ${mealType.toLowerCase()} active right now.`}
         </p>
       ) : (
         <div className="rounded-lg border border-border bg-card">
           {subscribers.map(({ customer, contribution }, index) => (
             <Link
               key={customer.id}
-              href={ROUTES.VENDOR.CUSTOMER_EDIT(String(customer.id))}
+              href={ROUTES.VENDOR.CUSTOMER_DETAILS(String(customer.id))}
               className={cn(
                 "flex items-center gap-3 p-4 hover:bg-muted",
                 index < subscribers.length - 1 && "border-b border-border"
