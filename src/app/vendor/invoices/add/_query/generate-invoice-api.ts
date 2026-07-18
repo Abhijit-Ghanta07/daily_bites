@@ -2,10 +2,16 @@ import { authApi, unwrap } from "@/services/interceptor";
 import type { Customer } from "@/types/customer";
 import type { Invoice } from "@/types/invoice";
 
+export type CustomInvoiceItemInput = {
+  description: string;
+  amount: number;
+};
+
 export type GenerateInvoiceInput = {
   customerId: number;
   periodStart: string;
   periodEnd: string;
+  customItems?: CustomInvoiceItemInput[];
 };
 
 // The generate response is scoped to a known customer, so it omits the

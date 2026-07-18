@@ -5,13 +5,13 @@ import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query-keys";
 import { getMealPlans, getSubscriptions } from "./meal-plans-api";
 
-export function useMealPlansQuery() {
-  return useQuery({ queryKey: queryKeys.mealPlans, queryFn: getMealPlans });
+export function useMealPlansQuery(search?: string) {
+  return useQuery({ queryKey: queryKeys.mealPlans(search), queryFn: () => getMealPlans(search) });
 }
 
 export function useActiveSubscriptionsQuery() {
   return useQuery({
-    queryKey: queryKeys.subscriptions("ACTIVE"),
-    queryFn: () => getSubscriptions("ACTIVE"),
+    queryKey: queryKeys.subscriptions({ status: "ACTIVE" }),
+    queryFn: () => getSubscriptions({ status: "ACTIVE" }),
   });
 }

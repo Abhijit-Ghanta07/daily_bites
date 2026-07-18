@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useDeliveryHistoryQuery } from "../_query/delivery-history-query";
 
 function toISODate(date: Date) {
@@ -57,6 +58,7 @@ export function useDeliveryHistoryFilters() {
   const [month, setMonth] = useState("All");
 
   const monthOptions = useMemo(() => buildMonthOptions(), []);
+  const debouncedQuery = useDebouncedValue(query);
 
   const { from, to } = useMemo(() => {
     if (date) return { from: date, to: date };
@@ -64,14 +66,11 @@ export function useDeliveryHistoryFilters() {
     return getDefaultRange();
   }, [date, month]);
 
-  const { data, isLoading: loading, error } = useDeliveryHistoryQuery(from, to);
-
-  const filteredDeliveries = useMemo(() => {
-    const q = query.toLowerCase();
-    return [...(data ?? [])]
-      .sort((a, b) => (a.date < b.date ? 1 : -1))
-      .filter((delivery) => delivery.customerName.toLowerCase().includes(q));
-  }, [data, query]);
+  const {
+    data: filteredDeliveries,
+    isLoading: loading,
+    error,
+  } = useDeliveryHistoryQuery(from, to, debouncedQuery.trim() || undefined);
 
   return {
     query,
@@ -81,7 +80,7 @@ export function useDeliveryHistoryFilters() {
     month,
     setMonth,
     monthOptions,
-    filteredDeliveries,
+    filteredDeliveries: filteredDeliveries ?? [],
     loading,
     error,
   };

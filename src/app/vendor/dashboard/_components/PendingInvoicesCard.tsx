@@ -1,45 +1,103 @@
 import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
+  CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { ROUTES } from "@/lib/routes";
-import type { PendingInvoicesSummary } from "@/types/dashboard";
+import { cn } from "@/lib/utils";
+import type { Invoice } from "@/types/invoice";
+import { getInvoiceDueDate, isInvoiceOverdue } from "@/types/invoice";
+
+function formatCurrency(amount: number) {
+  return `₹${amount.toLocaleString("en-IN")}`;
+}
+
+function formatDueDate(value: string) {
+  return new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
 
 type PendingInvoicesCardProps = {
-  summary: PendingInvoicesSummary;
+  invoices: Invoice[];
   loading?: boolean;
 };
 
-export function PendingInvoicesCard({
-  summary,
-  loading,
-}: PendingInvoicesCardProps) {
+export function PendingInvoicesCard({ invoices, loading }: PendingInvoicesCardProps) {
+  // Overdue invoices need action first; among the rest, whatever's due
+  // soonest floats to the top.
+  const sorted = [...invoices].sort((a, b) => {
+    const aOverdue = isInvoiceOverdue(a);
+    const bOverdue = isInvoiceOverdue(b);
+    if (aOverdue !== bOverdue) return aOverdue ? -1 : 1;
+    return (
+      new Date(getInvoiceDueDate(a)).getTime() - new Date(getInvoiceDueDate(b)).getTime()
+    );
+  });
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>Pending Invoices</CardTitle>
-        <CardDescription>
-          {loading
-            ? "Loading…"
-            : `${summary.customerCount} customers have unpaid invoices`}
-        </CardDescription>
+        <CardAction>
+          <Link href={ROUTES.VENDOR.INVOICES} className="label-md text-primary">
+            View all
+          </Link>
+        </CardAction>
       </CardHeader>
-      <CardContent className="flex items-center justify-between">
-        <span className="headline-sm text-on-surface">
-          {loading ? "—" : summary.amountLabel}
-        </span>
-        <Link
-          href={ROUTES.VENDOR.INVOICES}
-          className={buttonVariants({ size: "sm" })}
-        >
-          View Invoices
-        </Link>
+      <CardContent>
+        {loading ? (
+          <p className="body-sm text-on-surface-variant">Loading…</p>
+        ) : sorted.length === 0 ? (
+          <p className="body-sm text-on-surface-variant">All invoices are paid up.</p>
+        ) : (
+          <div className="flex max-h-64 flex-col gap-1 overflow-y-auto pr-1">
+            {sorted.map((invoice) => {
+              const overdue = isInvoiceOverdue(invoice);
+              return (
+                <div
+                  key={invoice.id}
+                  className="flex items-center justify-between gap-3 rounded-md px-2 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <Link
+                      href={ROUTES.VENDOR.CUSTOMER_DETAILS(String(invoice.customerId))}
+                      className="body-sm block truncate text-on-surface hover:text-primary hover:underline"
+                    >
+                      {invoice.customerName}
+                    </Link>
+                    <p className="label-sm text-on-surface-variant">
+                      <Link
+                        href={ROUTES.VENDOR.INVOICE_DETAILS(String(invoice.id))}
+                        className="hover:text-primary hover:underline"
+                      >
+                        {invoice.invoiceNumber}
+                      </Link>
+                      {" "}• Due {formatDueDate(getInvoiceDueDate(invoice))}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="body-sm text-on-surface">
+                      {formatCurrency(invoice.totalAmount)}
+                    </span>
+                    <span
+                      className={cn(
+                        "label-sm rounded-full px-2 py-0.5",
+                        overdue
+                          ? "bg-error-container text-on-error-container"
+                          : "bg-muted text-on-surface-variant"
+                      )}
+                    >
+                      {overdue ? "Overdue" : "Unpaid"}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </CardContent>
     </Card>
   );

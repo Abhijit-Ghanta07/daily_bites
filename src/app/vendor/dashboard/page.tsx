@@ -1,15 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { MealTypeFilterDropdown } from "@/components/common/MealTypeFilterDropdown";
 import { useRole } from "@/hooks/useRole";
-import type {
-  MealSummaryItem,
-  PendingInvoicesSummary,
-  UpcomingDelivery,
-} from "@/types/dashboard";
-import type { DeliveryStatus, MealType } from "@/types/delivery";
+import { filterDeliveriesByMealType, IN_PROGRESS_DELIVERY_STATUSES } from "@/lib/delivery-stats";
+import type { UpcomingDelivery } from "@/types/dashboard";
+import type { MealType, MealTypeFilter } from "@/types/delivery";
 
 import { DashboardGreeting } from "./_components/DashboardGreeting";
 import { LogisticsTipCard } from "./_components/LogisticsTipCard";
@@ -20,11 +18,6 @@ import { UpcomingDeliveriesCard } from "./_components/UpcomingDeliveriesCard";
 import { useDeliveryChecklistQuery, useUnpaidInvoicesQuery } from "./_query/dashboard-query";
 
 const MEAL_TYPES: MealType[] = ["BREAKFAST", "LUNCH", "DINNER"];
-const IN_PROGRESS_STATUSES: DeliveryStatus[] = [
-  "SCHEDULED",
-  "PREPARING",
-  "OUT_FOR_DELIVERY",
-];
 
 export default function DashboardPage() {
   const today = new Date().toISOString().slice(0, 10);
@@ -32,6 +25,10 @@ export default function DashboardPage() {
   // Invoices are a vendor/admin concern; until the session hydrates, stay
   // restrictive rather than firing a fetch staff aren't authorized for.
   const canSeeInvoices = role === "ADMIN" || role === "VENDOR";
+
+  // One filter for the whole page — both "Meals Today" and "Upcoming
+  // Deliveries" scope to whatever meal type is picked here.
+  const [mealTypeFilter, setMealTypeFilter] = useState<MealTypeFilter>("ALL");
 
   const {
     data: checklist,
@@ -56,54 +53,30 @@ export default function DashboardPage() {
     [checklist]
   );
 
-  const mealSummary: MealSummaryItem[] = useMemo(() => {
-    const delivered = allDeliveries.filter(
-      (delivery) => delivery.status === "DELIVERED"
-    ).length;
-    const pending = allDeliveries.filter((delivery) =>
-      IN_PROGRESS_STATUSES.includes(delivery.status)
-    ).length;
-    const cancelled = allDeliveries.filter(
-      (delivery) =>
-        delivery.status === "CANCELLED" || delivery.status === "REJECTED"
-    ).length;
-
-    return [
-      { label: "Total Meals", value: allDeliveries.length },
-      { label: "Delivered", value: delivered },
-      { label: "Pending", value: pending },
-      { label: "Cancelled", value: cancelled },
-    ];
-  }, [allDeliveries]);
+  const filteredDeliveries = useMemo(
+    () => filterDeliveriesByMealType(allDeliveries, mealTypeFilter),
+    [allDeliveries, mealTypeFilter]
+  );
 
   const upcomingDeliveries: UpcomingDelivery[] = useMemo(
     () =>
-      allDeliveries
-        .filter((delivery) => IN_PROGRESS_STATUSES.includes(delivery.status))
+      filteredDeliveries
+        .filter((delivery) => IN_PROGRESS_DELIVERY_STATUSES.includes(delivery.status))
         .map((delivery) => ({
+          customerId: delivery.customerId,
           customer: delivery.customerName,
           mealType: delivery.mealType,
           status: delivery.status,
         })),
-    [allDeliveries]
+    [filteredDeliveries]
   );
-
-  const pendingInvoicesSummary: PendingInvoicesSummary = useMemo(() => {
-    const invoices = unpaidInvoices ?? [];
-    const total = invoices.reduce(
-      (sum, invoice) => sum + invoice.totalAmount,
-      0
-    );
-    return {
-      amountLabel: `₹${total.toLocaleString("en-IN")}`,
-      customerCount: new Set(invoices.map((invoice) => invoice.customerId))
-        .size,
-    };
-  }, [unpaidInvoices]);
 
   return (
     <div className="flex flex-col gap-5 p-4">
-      <DashboardGreeting />
+      <div className="flex items-start justify-between gap-3">
+        <DashboardGreeting />
+        <MealTypeFilterDropdown value={mealTypeFilter} onChange={setMealTypeFilter} />
+      </div>
 
       {checklistError ? (
         <ErrorNotice
@@ -111,7 +84,7 @@ export default function DashboardPage() {
           onRetry={refetchChecklist}
         />
       ) : (
-        <MealSummaryCard items={mealSummary} loading={checklistLoading} />
+        <MealSummaryCard deliveries={filteredDeliveries} loading={checklistLoading} />
       )}
 
       {canSeeInvoices &&
@@ -122,7 +95,7 @@ export default function DashboardPage() {
           />
         ) : (
           <PendingInvoicesCard
-            summary={pendingInvoicesSummary}
+            invoices={unpaidInvoices ?? []}
             loading={invoicesLoading}
           />
         ))}

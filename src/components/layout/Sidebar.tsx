@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { LogOut, Utensils } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useLogout } from "@/hooks/useLogout";
@@ -18,9 +18,10 @@ export function Sidebar() {
   const activeHref = getActiveNavHref(pathname, navItems);
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-surface-container-lowest md:flex">
-      <div className="flex h-14 shrink-0 items-center border-b border-border px-5">
-        <span className="headline-sm text-on-surface">Daily Bites</span>
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-surface-container-lowest md:flex print:hidden">
+      <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-5">
+        <Utensils className="size-5 shrink-0 text-primary" />
+        <span className="headline-sm text-primary">Daily Bites</span>
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">

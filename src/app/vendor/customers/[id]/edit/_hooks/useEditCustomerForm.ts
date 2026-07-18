@@ -90,7 +90,7 @@ export function useEditCustomerForm(customer: Customer) {
         subscription: { mealTypes, pricingMethod, combinedMonthlyPrice },
         subscriptionId,
       });
-      router.push(ROUTES.VENDOR.CUSTOMERS);
+      router.push(ROUTES.VENDOR.CUSTOMER_DETAILS(String(customer.id)));
     } catch {
       // error state is surfaced via updateCustomerMutation.error below
     }

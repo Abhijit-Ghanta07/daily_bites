@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-import { useRole } from "@/hooks/useRole";
 import {
   CUSTOMER_STATUS_LABELS,
   CUSTOMER_STATUS_STYLES,
@@ -18,10 +17,6 @@ type CustomerListProps = {
 };
 
 export function CustomerList({ customers }: CustomerListProps) {
-  const role = useRole();
-  // Staff get a read-only list — rows don't link to the edit page.
-  const canEdit = role === "ADMIN" || role === "VENDOR";
-
   if (customers.length === 0) {
     return (
       <p className="body-sm rounded-lg border border-border bg-card p-4 text-center text-on-surface-variant">
@@ -37,7 +32,9 @@ export function CustomerList({ customers }: CustomerListProps) {
         // relation), so the secondary line falls back to contact info rather
         // than meal-plan/pricing details.
         const subtitle =
-          customer.phone ?? customer.email ?? customer.address ?? "No contact info";
+          [customer.phone, customer.email, customer.address]
+            .filter((field): field is string => Boolean(field))
+            .join(" · ") || "No contact info";
 
         const rowContent = (
           <>
@@ -58,30 +55,21 @@ export function CustomerList({ customers }: CustomerListProps) {
             >
               {CUSTOMER_STATUS_LABELS[customer.status]}
             </span>
-            {canEdit && (
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-            )}
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
           </>
         );
 
-        const rowClasses = cn(
-          "flex items-center gap-3 p-4",
-          canEdit && "hover:bg-muted",
-          index < customers.length - 1 && "border-b border-border"
-        );
-
-        return canEdit ? (
+        return (
           <Link
             key={customer.id}
-            href={ROUTES.VENDOR.CUSTOMER_EDIT(String(customer.id))}
-            className={rowClasses}
+            href={ROUTES.VENDOR.CUSTOMER_DETAILS(String(customer.id))}
+            className={cn(
+              "flex items-center gap-3 p-4 hover:bg-muted",
+              index < customers.length - 1 && "border-b border-border"
+            )}
           >
             {rowContent}
           </Link>
-        ) : (
-          <div key={customer.id} className={rowClasses}>
-            {rowContent}
-          </div>
         );
       })}
     </div>

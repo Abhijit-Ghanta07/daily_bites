@@ -13,11 +13,20 @@ export type AddExtraMealInput = {
 };
 
 // The backend nests the customer relation; map to the flat ExtraMeal shape.
-type RawExtraMeal = Omit<ExtraMeal, "customerName"> & { customer: { name: string } };
+type ExtraMealCustomerFields = "customerName" | "customerPhone" | "customerEmail" | "customerAddress";
+type RawExtraMeal = Omit<ExtraMeal, ExtraMealCustomerFields> & {
+  customer: { name: string; phone: string | null; email: string | null; address: string | null };
+};
 
 export const createExtraMeal = async (input: AddExtraMealInput): Promise<ExtraMeal> => {
   const raw = await unwrap<RawExtraMeal>(authApi.post("/extra-meals", input));
-  return { ...raw, customerName: raw.customer.name };
+  return {
+    ...raw,
+    customerName: raw.customer.name,
+    customerPhone: raw.customer.phone,
+    customerEmail: raw.customer.email,
+    customerAddress: raw.customer.address,
+  };
 };
 
 // Feeds the customer picker.

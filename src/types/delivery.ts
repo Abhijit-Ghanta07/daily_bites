@@ -1,5 +1,11 @@
 export type MealType = "BREAKFAST" | "LUNCH" | "DINNER";
 
+export const ALL_MEAL_TYPES: MealType[] = ["BREAKFAST", "LUNCH", "DINNER"];
+
+// Used by meal-type filter dropdowns: a specific meal type, or the
+// unfiltered "show everything" state.
+export type MealTypeFilter = MealType | "ALL";
+
 export type DeliveryStatus =
   | "SCHEDULED"
   | "PREPARING"
@@ -8,10 +14,25 @@ export type DeliveryStatus =
   | "CANCELLED"
   | "REJECTED";
 
+export const ALL_DELIVERY_STATUSES: DeliveryStatus[] = [
+  "SCHEDULED",
+  "PREPARING",
+  "OUT_FOR_DELIVERY",
+  "DELIVERED",
+  "CANCELLED",
+  "REJECTED",
+];
+
+// Used by the status-filter dropdown: a specific status, or the unfiltered
+// "show everything" state.
+export type DeliveryStatusFilter = DeliveryStatus | "ALL";
+
 export type Delivery = {
   id: number;
   customerId: number;
   customerName: string;
+  customerPhone: string | null;
+  customerEmail: string | null;
   address: string | null;
   mealType: MealType;
   date: string;

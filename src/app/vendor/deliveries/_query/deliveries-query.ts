@@ -7,13 +7,14 @@ import {
   getChecklistForDate,
   getExtraMeals,
   updateDeliveryLog,
+  type GetChecklistFilters,
   type UpdateDeliveryLogInput,
 } from "./deliveries-api";
 
-export function useDeliveryChecklistQuery(date: string) {
+export function useDeliveryChecklistQuery(date: string, filters: GetChecklistFilters = {}) {
   return useQuery({
-    queryKey: queryKeys.deliveryChecklist(date),
-    queryFn: () => getChecklistForDate(date),
+    queryKey: queryKeys.deliveryChecklist(date, filters),
+    queryFn: () => getChecklistForDate(date, filters),
   });
 }
 

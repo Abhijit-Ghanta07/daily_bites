@@ -61,24 +61,36 @@ export function ExtraMealsSection({ date }: ExtraMealsSectionProps) {
             No extra meals added today.
           </p>
         ) : (
-          extraMeals.map((meal) => (
-            <div
-              key={meal.id}
-              className="flex items-center justify-between gap-3"
-            >
-              <div>
-                <p className="body-md text-on-surface">
-                  {meal.customerName}
-                </p>
-                <p className="body-sm text-on-surface-variant">
-                  {formatMealType(meal.mealType)}
-                </p>
+          extraMeals.map((meal) => {
+            const contactLine = [meal.customerPhone, meal.customerEmail, meal.customerAddress]
+              .filter((field): field is string => Boolean(field))
+              .join(" · ");
+
+            return (
+              <div
+                key={meal.id}
+                className="flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <Link
+                    href={ROUTES.VENDOR.CUSTOMER_DETAILS(String(meal.customerId))}
+                    className="body-md text-on-surface hover:text-primary hover:underline"
+                  >
+                    {meal.customerName}
+                  </Link>
+                  <p className="body-sm text-on-surface-variant">
+                    {formatMealType(meal.mealType)}
+                  </p>
+                  {contactLine && (
+                    <p className="body-sm truncate text-on-surface-variant">{contactLine}</p>
+                  )}
+                </div>
+                <span className="label-md shrink-0 text-on-surface">
+                  {formatCurrency(meal.price)}
+                </span>
               </div>
-              <span className="label-md text-on-surface">
-                {formatCurrency(meal.price)}
-              </span>
-            </div>
-          ))
+            );
+          })
         )}
       </CardContent>
     </Card>

@@ -17,12 +17,7 @@ export default function AddUserPage() {
         >
           <ArrowLeft className="size-4" />
         </Link>
-        <div>
-          <h1 className="headline-lg-mobile text-on-surface">Onboard Account</h1>
-          <p className="body-md text-on-surface-variant">
-            Create a vendor, staff, or admin login
-          </p>
-        </div>
+        <h1 className="headline-lg-mobile text-on-surface">Onboard Account</h1>
       </div>
 
       {/* Suspense boundary: the form reads ?vendorId= via useSearchParams

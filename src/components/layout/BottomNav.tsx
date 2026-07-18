@@ -14,7 +14,7 @@ export function BottomNav() {
   const activeHref = getActiveNavHref(pathname, navItems);
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-container-lowest md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-container-lowest md:hidden print:hidden">
       <div
         className="grid h-16"
         style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}

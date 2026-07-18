@@ -3,10 +3,13 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib/query-keys";
-import { getCustomers, getInvoices } from "./customers-api";
+import { getCustomers, getInvoices, type GetCustomersFilters } from "./customers-api";
 
-export function useCustomersQuery() {
-  return useQuery({ queryKey: queryKeys.customers, queryFn: getCustomers });
+export function useCustomersQuery(filters: GetCustomersFilters = {}) {
+  return useQuery({
+    queryKey: queryKeys.customers(filters),
+    queryFn: () => getCustomers(filters),
+  });
 }
 
 export function useInvoicesQuery(enabled = true) {

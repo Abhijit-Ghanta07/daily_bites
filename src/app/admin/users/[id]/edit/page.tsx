@@ -58,12 +58,7 @@ export default function EditUserPage() {
         >
           <ArrowLeft className="size-4" />
         </Link>
-        <div>
-          <h1 className="headline-lg-mobile text-on-surface">Edit Account</h1>
-          <p className="body-md text-on-surface-variant">
-            Update details, reset the password, or change the role
-          </p>
-        </div>
+        <h1 className="headline-lg-mobile text-on-surface">Edit Account</h1>
       </div>
 
       {user.role === "VENDOR" && <VendorStaffCard vendor={user} />}

@@ -1,8 +1,8 @@
 "use client";
 
-import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import type { CustomerMealTypeSelection } from "@/types/customer";
 import type { MealType } from "@/types/delivery";
@@ -113,13 +113,11 @@ export function MealTypePricingEditor({
                     />
                   </div>
                 )}
-                <button
-                  type="button"
-                  onClick={() => toggleMealActive(meal.type)}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  {isActive ? "Stop" : "Resume"}
-                </button>
+                <Switch
+                  checked={isActive}
+                  onCheckedChange={() => toggleMealActive(meal.type)}
+                  aria-label={`Toggle ${formatMealType(meal.type)}`}
+                />
               </div>
             </div>
           );

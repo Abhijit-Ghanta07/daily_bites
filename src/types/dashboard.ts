@@ -14,12 +14,8 @@ export type QuickAction = {
 };
 
 export type UpcomingDelivery = {
+  customerId: number;
   customer: string;
   mealType: MealType;
   status: DeliveryStatus;
-};
-
-export type PendingInvoicesSummary = {
-  amountLabel: string;
-  customerCount: number;
 };

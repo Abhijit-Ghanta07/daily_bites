@@ -44,12 +44,7 @@ export default function EditMealPlanPage() {
 
   return (
     <div className="flex flex-col gap-5 p-4">
-      <div>
-        <h1 className="headline-lg-mobile text-on-surface">Edit Meal Plan</h1>
-        <p className="body-md text-on-surface-variant">
-          Update the delivery time, note, and menu
-        </p>
-      </div>
+      <h1 className="headline-lg-mobile text-on-surface">Edit Meal Plan</h1>
 
       <EditMealPlanForm plan={plan} />
     </div>

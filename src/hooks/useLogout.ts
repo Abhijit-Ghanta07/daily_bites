@@ -1,20 +1,10 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useLogoutDialogStore } from "@/services/store/logout-dialog-store";
 
-import { ROUTES } from "@/lib/routes";
-import { useAuthStore } from "@/services/store/auth-store";
-
+// Returns a function that opens the shared logout confirmation dialog
+// (rendered once in DashboardShell) rather than logging out immediately —
+// every logout button/menu item in the app calls this.
 export function useLogout() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const clearSession = useAuthStore((state) => state.clearSession);
-
-  return function logout() {
-    clearSession();
-    // Drop all cached server data so the next login starts fresh.
-    queryClient.clear();
-    router.push(ROUTES.AUTH.LOGIN);
-  };
+  return useLogoutDialogStore((state) => state.open);
 }

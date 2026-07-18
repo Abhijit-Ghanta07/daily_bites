@@ -77,7 +77,7 @@ export function ChangePasswordCard() {
           </Button>
 
           {isSuccess && (
-            <p className="body-sm text-primary">Password updated.</p>
+            <p className="body-sm text-success">Password updated.</p>
           )}
           {submitError && (
             <p className="body-sm text-destructive">{submitError}</p>

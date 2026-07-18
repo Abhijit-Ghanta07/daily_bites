@@ -35,17 +35,17 @@ type MealTypeSummaryCardsProps = {
 };
 
 export function MealTypeSummaryCards({ plan }: MealTypeSummaryCardsProps) {
-  const { data: subscriptions } = useActiveSubscriptionsQuery();
+  const mealType = plan.mealType;
+  const { data: subscriptions } = useActiveSubscriptionsQuery(
+    mealType !== null ? { mealType } : undefined
+  );
 
   // Custom plans (mealType === null) have no subscribers/revenue — nothing to show.
-  if (plan.mealType === null) {
+  if (mealType === null) {
     return null;
   }
 
-  const mealType = plan.mealType;
-  const relevant = (subscriptions ?? []).filter((subscription) =>
-    subscription.meals.some((meal) => meal.mealType === mealType)
-  );
+  const relevant = subscriptions ?? [];
 
   const monthlyRevenue = relevant.reduce(
     (sum, subscription) =>

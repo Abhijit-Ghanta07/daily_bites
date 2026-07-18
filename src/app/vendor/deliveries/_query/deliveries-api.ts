@@ -12,21 +12,29 @@ export type UpdateDeliveryLogInput = {
 // shape here. NOTE: the dashboard route declares the same fetcher with the
 // same query key — the two share one cache entry, so this returned shape
 // must stay identical between them.
-type RawDeliveryLog = Omit<Delivery, "customerName" | "address"> & {
-  customer: { name: string; address: string | null };
+type DeliveryCustomerFields = "customerName" | "customerPhone" | "customerEmail" | "address";
+type RawDeliveryLog = Omit<Delivery, DeliveryCustomerFields> & {
+  customer: { name: string; phone: string | null; email: string | null; address: string | null };
 };
 
 const toDelivery = (raw: RawDeliveryLog): Delivery => ({
   ...raw,
   customerName: raw.customer.name,
+  customerPhone: raw.customer.phone,
+  customerEmail: raw.customer.email,
   address: raw.customer.address,
 });
 
 export type DailyChecklist = Record<MealType, Delivery[]>;
 
-export const getChecklistForDate = async (date: string) => {
+export type GetChecklistFilters = {
+  search?: string;
+  sortBy?: string;
+};
+
+export const getChecklistForDate = async (date: string, filters: GetChecklistFilters = {}) => {
   const raw = await unwrap<Record<MealType, RawDeliveryLog[]>>(
-    authApi.get("/delivery-logs", { params: { date } })
+    authApi.get("/delivery-logs", { params: { date, ...filters } })
   );
   return Object.fromEntries(
     (Object.entries(raw) as [MealType, RawDeliveryLog[]][]).map(([mealType, logs]) => [
@@ -37,14 +45,23 @@ export const getChecklistForDate = async (date: string) => {
 };
 
 // The backend's PATCH response doesn't include the customer relation, so this
-// omits customerName/address rather than lying about them.
+// omits the customer-derived fields rather than lying about them.
 export const updateDeliveryLog = (id: number, input: UpdateDeliveryLogInput) =>
-  unwrap<Omit<Delivery, "customerName" | "address">>(authApi.patch(`/delivery-logs/${id}`, input));
+  unwrap<Omit<Delivery, DeliveryCustomerFields>>(authApi.patch(`/delivery-logs/${id}`, input));
 
 // Same nested-customer mapping story for extra meals.
-type RawExtraMeal = Omit<ExtraMeal, "customerName"> & { customer: { name: string } };
+type ExtraMealCustomerFields = "customerName" | "customerPhone" | "customerEmail" | "customerAddress";
+type RawExtraMeal = Omit<ExtraMeal, ExtraMealCustomerFields> & {
+  customer: { name: string; phone: string | null; email: string | null; address: string | null };
+};
 
 export const getExtraMeals = async (date: string) => {
   const raw = await unwrap<RawExtraMeal[]>(authApi.get("/extra-meals", { params: { date } }));
-  return raw.map((meal) => ({ ...meal, customerName: meal.customer.name }));
+  return raw.map((meal) => ({
+    ...meal,
+    customerName: meal.customer.name,
+    customerPhone: meal.customer.phone,
+    customerEmail: meal.customer.email,
+    customerAddress: meal.customer.address,
+  }));
 };

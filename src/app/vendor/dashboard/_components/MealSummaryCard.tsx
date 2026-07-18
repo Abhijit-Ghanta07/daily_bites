@@ -1,17 +1,22 @@
+import { useMemo } from "react";
+
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { MealSummaryItem } from "@/types/dashboard";
+import { computeMealSummary } from "@/lib/delivery-stats";
+import type { Delivery } from "@/types/delivery";
 
 type MealSummaryCardProps = {
-  items: MealSummaryItem[];
+  deliveries: Delivery[];
   loading?: boolean;
 };
 
-export function MealSummaryCard({ items, loading }: MealSummaryCardProps) {
+export function MealSummaryCard({ deliveries, loading }: MealSummaryCardProps) {
+  const items = useMemo(() => computeMealSummary(deliveries), [deliveries]);
+
   return (
     <Card>
       <CardHeader>

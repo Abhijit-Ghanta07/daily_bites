@@ -7,13 +7,15 @@ import type { Invoice, InvoiceStatus } from "@/types/invoice";
 // shape here. NOTE: the deliveries route declares the same fetcher with the
 // same query key — the two share one cache entry, so this returned shape
 // must stay identical between them.
-type RawDeliveryLog = Omit<Delivery, "customerName" | "address"> & {
-  customer: { name: string; address: string | null };
+type RawDeliveryLog = Omit<Delivery, "customerName" | "customerPhone" | "customerEmail" | "address"> & {
+  customer: { name: string; phone: string | null; email: string | null; address: string | null };
 };
 
 const toDelivery = (raw: RawDeliveryLog): Delivery => ({
   ...raw,
   customerName: raw.customer.name,
+  customerPhone: raw.customer.phone,
+  customerEmail: raw.customer.email,
   address: raw.customer.address,
 });
 
@@ -37,11 +39,22 @@ export type GetInvoicesFilters = {
   to?: string;
 };
 
-type InvoiceWithoutCustomerName = Omit<Invoice, "customerName">;
-type RawInvoiceListItem = InvoiceWithoutCustomerName & { customer: { name: string } };
+type InvoiceWithoutCustomerFields = Omit<
+  Invoice,
+  "customerName" | "customerPhone" | "customerEmail" | "customerAddress"
+>;
+type RawInvoiceListItem = InvoiceWithoutCustomerFields & {
+  customer: { name: string; phone: string | null; email: string | null; address: string | null };
+};
 
 // The pending-invoices card only ever asks for UNPAID invoices.
 export const getInvoices = async (filters: GetInvoicesFilters = {}) => {
   const raw = await unwrap<RawInvoiceListItem[]>(authApi.get("/invoices", { params: filters }));
-  return raw.map((invoice) => ({ ...invoice, customerName: invoice.customer.name }));
+  return raw.map((invoice) => ({
+    ...invoice,
+    customerName: invoice.customer.name,
+    customerPhone: invoice.customer.phone,
+    customerEmail: invoice.customer.email,
+    customerAddress: invoice.customer.address,
+  }));
 };

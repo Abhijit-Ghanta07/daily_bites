@@ -33,9 +33,9 @@ export function InvoiceSummaryCards({
         </CardContent>
       </Card>
 
-      <Card className="border-secondary-container bg-secondary-container/25">
+      <Card className="border-success-container bg-success-container/25">
         <CardHeader>
-          <CardTitle className="label-md text-on-secondary-container">
+          <CardTitle className="label-md text-on-success-container">
             Collected
           </CardTitle>
         </CardHeader>

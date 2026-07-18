@@ -1,3 +1,4 @@
+import type { Customer } from "@/types/customer";
 import type { MealPlan } from "@/types/meal-plan";
 import type { MealType } from "@/types/delivery";
 
@@ -22,4 +23,7 @@ export type Subscription = {
   startDate: string;
   endDate: string | null;
   meals: SubscriptionMeal[];
+  // Only present on the global list endpoint (GET /subscriptions) — customer-
+  // scoped endpoints (single active subscription, history) omit it.
+  customer?: Customer;
 };

@@ -83,7 +83,7 @@ export function PersonalInfoCard() {
           Save
         </Button>
 
-        {isSaved && <p className="body-sm text-primary">Profile saved.</p>}
+        {isSaved && <p className="body-sm text-success">Profile saved.</p>}
         {error && <p className="body-sm text-destructive">{error}</p>}
       </CardContent>
     </Card>

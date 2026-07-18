@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { TimePicker } from "@/components/common/TimePicker";
 
 type MealPlanFieldsProps = {
   name: string;
@@ -63,12 +64,7 @@ export function MealPlanFields({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="plan-time">Delivery Time</Label>
-        <Input
-          id="plan-time"
-          type="time"
-          value={time}
-          onChange={(event) => onTimeChange(event.target.value)}
-        />
+        <TimePicker id="plan-time" value={time} onChange={onTimeChange} />
       </div>
 
       <div className="flex flex-col gap-1.5">

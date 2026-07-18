@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/card";
 import { useRole } from "@/hooks/useRole";
 import { getCommonRoutesForRole } from "@/lib/auth/roles";
+import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import type { UpcomingDelivery } from "@/types/dashboard";
 import { formatDeliveryStatus, formatMealType } from "@/types/delivery";
@@ -54,8 +55,13 @@ export function UpcomingDeliveriesCard({
                 index < deliveries.length - 1 && "border-b border-border"
               )}
             >
-              <div>
-                <p className="body-md text-on-surface">{delivery.customer}</p>
+              <div className="min-w-0">
+                <Link
+                  href={ROUTES.VENDOR.CUSTOMER_DETAILS(String(delivery.customerId))}
+                  className="body-md text-on-surface hover:text-primary hover:underline"
+                >
+                  {delivery.customer}
+                </Link>
                 <p className="body-sm text-on-surface-variant">
                   {formatMealType(delivery.mealType)}
                 </p>
