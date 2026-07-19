@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Manrope } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
 
+import { InstallPwaBanner } from "@/components/pwa/install-pwa-banner";
+import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { Toaster } from "@/components/ui/sonner";
 import { QueryProvider } from "@/providers/QueryProvider";
 
@@ -24,6 +26,20 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Daily Bites",
   description: "Food delivery manager",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "DailyBites",
+  },
+  icons: {
+    apple: "/icons/apple-touch-icon.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#00288e",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -44,6 +60,8 @@ export default function RootLayout({
         <NextTopLoader color="#00288e" height={3} showSpinner={false} />
         <QueryProvider>{children}</QueryProvider>
         <Toaster />
+        <InstallPwaBanner />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
