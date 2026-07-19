@@ -45,10 +45,11 @@ export function AddMealPlanForm() {
 
       <Button
         className="h-11 w-full"
-        disabled={!name.trim() || isSubmitting}
+        disabled={!name.trim()}
+        loading={isSubmitting}
         onClick={submit}
       >
-        {isSubmitting ? "Saving…" : "Save Meal Plan"}
+        Save Meal Plan
       </Button>
     </div>
   );

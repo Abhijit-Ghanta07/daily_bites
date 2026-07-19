@@ -12,24 +12,34 @@ type EditCustomerFormProps = {
 
 export function EditCustomerForm({ customer }: EditCustomerFormProps) {
   const {
-    avatarUrl,
-    setAvatarUrl,
     name,
     setName,
     status,
     setStatus,
     phone,
     setPhone,
+    whatsappSameAsPhone,
+    setWhatsappSameAsPhone,
+    whatsappNumber,
+    setWhatsappNumber,
+    email,
+    setEmail,
     address,
     setAddress,
     note,
     setNote,
+    dietPreference,
+    setDietPreference,
+    advanceAmount,
+    setAdvanceAmount,
     mealTypes,
     setMealTypes,
     pricingMethod,
     setPricingMethod,
     combinedMonthlyPrice,
     setCombinedMonthlyPrice,
+    mealStartDate,
+    setMealStartDate,
     suggestedPrices,
     isSubmitting,
     submitError,
@@ -39,16 +49,24 @@ export function EditCustomerForm({ customer }: EditCustomerFormProps) {
   return (
     <div className="flex flex-col gap-5">
       <CustomerProfileCard
-        avatarUrl={avatarUrl}
-        onAvatarChange={setAvatarUrl}
         name={name}
         onNameChange={setName}
         status={status}
         onStatusChange={setStatus}
         phone={phone}
         onPhoneChange={setPhone}
+        whatsappSameAsPhone={whatsappSameAsPhone}
+        onWhatsappSameAsPhoneChange={setWhatsappSameAsPhone}
+        whatsappNumber={whatsappNumber}
+        onWhatsappNumberChange={setWhatsappNumber}
+        email={email}
+        onEmailChange={setEmail}
         address={address}
         onAddressChange={setAddress}
+        dietPreference={dietPreference}
+        onDietPreferenceChange={setDietPreference}
+        advanceAmount={advanceAmount}
+        onAdvanceAmountChange={setAdvanceAmount}
         note={note}
         onNoteChange={setNote}
       />
@@ -61,6 +79,8 @@ export function EditCustomerForm({ customer }: EditCustomerFormProps) {
         onPricingMethodChange={setPricingMethod}
         combinedMonthlyPrice={combinedMonthlyPrice}
         onCombinedMonthlyPriceChange={setCombinedMonthlyPrice}
+        mealStartDate={mealStartDate}
+        onMealStartDateChange={setMealStartDate}
         suggestedPrices={suggestedPrices}
       />
 
@@ -70,7 +90,7 @@ export function EditCustomerForm({ customer }: EditCustomerFormProps) {
 
       <Button
         className="h-11 w-full"
-        disabled={isSubmitting}
+        loading={isSubmitting}
         onClick={saveChanges}
       >
         Save Changes

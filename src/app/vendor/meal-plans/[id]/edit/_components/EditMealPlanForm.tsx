@@ -76,10 +76,11 @@ export function EditMealPlanForm({ plan }: EditMealPlanFormProps) {
 
       <Button
         className="h-11 w-full"
-        disabled={!name.trim() || isSubmitting}
+        disabled={!name.trim()}
+        loading={isSubmitting}
         onClick={saveChanges}
       >
-        {isSubmitting ? "Saving…" : "Save Changes"}
+        Save Changes
       </Button>
     </div>
   );

@@ -70,7 +70,7 @@ export function MealPlanDetailsHeader({ plan }: MealPlanDetailsHeaderProps) {
             <Button
               variant="destructive"
               size="sm"
-              disabled={isDeleting}
+              loading={isDeleting}
               onClick={handleDelete}
             >
               Delete

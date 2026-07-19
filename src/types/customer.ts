@@ -3,6 +3,8 @@ import type { PricingMethod } from "@/types/subscription";
 
 export type CustomerStatus = "ACTIVE" | "PAUSED";
 
+export type DietPreference = "VEG" | "NON_VEG" | "EITHER";
+
 export type Customer = {
   id: number;
   name: string;
@@ -10,20 +12,27 @@ export type Customer = {
   whatsappNumber: string | null;
   email: string | null;
   address: string | null;
+  note: string | null;
+  dietPreference: DietPreference;
+  advanceAmount: number | null;
   status: CustomerStatus;
   createdAt: string;
   updatedAt: string;
 };
 
-// The backend has no `note`/`avatarUrl` columns on Customer — these stay as
-// local, unpersisted form fields for now (avatarUrl has no upload endpoint
-// either), kept separate from the API-aligned `Customer` type above.
 export type CustomerProfileFormValues = {
   name: string;
   phone: string;
+  // The WhatsApp number is very often identical to the phone number, so the
+  // form offers a "same as phone" toggle instead of always requiring a
+  // second entry — whatsappNumber only matters when this is false.
+  whatsappSameAsPhone: boolean;
+  whatsappNumber: string;
+  email: string;
   address: string;
   note: string;
-  avatarUrl: string | null;
+  dietPreference: DietPreference;
+  advanceAmount: string;
 };
 
 // Pricing/meal-selection UI state for the add/edit customer forms — on the

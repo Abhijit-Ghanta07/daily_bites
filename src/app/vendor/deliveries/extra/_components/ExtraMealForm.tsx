@@ -74,7 +74,8 @@ export function ExtraMealForm() {
 
       <Button
         className="h-11 w-full"
-        disabled={isSubmitting || !customer}
+        disabled={!customer}
+        loading={isSubmitting}
         onClick={confirm}
       >
         Add Extra Meal

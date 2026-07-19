@@ -79,7 +79,7 @@ export function PersonalInfoCard() {
           </div>
         )}
 
-        <Button className="h-11 w-full" disabled={isSubmitting} onClick={save}>
+        <Button className="h-11 w-full" loading={isSubmitting} onClick={save}>
           Save
         </Button>
 

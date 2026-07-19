@@ -3,6 +3,7 @@ import type {
   Customer,
   CustomerProfileFormValues,
   CustomerSubscriptionFormValues,
+  DietPreference,
 } from "@/types/customer";
 import type { MealType } from "@/types/delivery";
 import type { MealPlan } from "@/types/meal-plan";
@@ -14,6 +15,9 @@ export type CreateCustomerInput = {
   whatsappNumber?: string;
   email?: string;
   address?: string;
+  note?: string;
+  dietPreference?: DietPreference;
+  advanceAmount?: number;
 };
 
 export type SubscriptionMealInput = {
@@ -26,6 +30,7 @@ export type CreateSubscriptionInput = {
   meals: SubscriptionMealInput[];
   pricingMethod: PricingMethod;
   monthlyRate?: number;
+  startDate?: string;
 };
 
 // Used to seed the meal-type selections and suggested default prices.
@@ -40,6 +45,9 @@ const createSubscriptionRequest = (input: CreateSubscriptionInput) =>
 export type CreateCustomerWithSubscriptionInput = {
   profile: CustomerProfileFormValues;
   subscription: CustomerSubscriptionFormValues;
+  // Kept separate from `subscription` since that type is also reused by
+  // pure pricing-calculation helpers that have no notion of a start date.
+  mealStartDate: string;
 };
 
 /**
@@ -51,11 +59,17 @@ export type CreateCustomerWithSubscriptionInput = {
 export async function createCustomerWithSubscription({
   profile,
   subscription,
+  mealStartDate,
 }: CreateCustomerWithSubscriptionInput): Promise<Customer> {
   const customer = await createCustomerRequest({
     name: profile.name,
     phone: profile.phone.trim() || undefined,
+    whatsappNumber: profile.whatsappNumber.trim() || undefined,
+    email: profile.email.trim() || undefined,
     address: profile.address.trim() || undefined,
+    note: profile.note.trim() || undefined,
+    dietPreference: profile.dietPreference,
+    advanceAmount: profile.advanceAmount.trim() ? Number(profile.advanceAmount) : undefined,
   });
 
   const activeMealTypes = subscription.mealTypes.filter((meal) => meal.active);
@@ -72,6 +86,7 @@ export async function createCustomerWithSubscription({
         subscription.pricingMethod === "MONTHLY"
           ? subscription.combinedMonthlyPrice
           : undefined,
+      startDate: mealStartDate,
     });
   }
 

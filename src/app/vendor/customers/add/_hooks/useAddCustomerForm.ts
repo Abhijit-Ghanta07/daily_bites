@@ -15,6 +15,12 @@ import { useCreateCustomerMutation, useMealPlansQuery } from "../_query/create-c
 
 const ALL_MEAL_TYPES: MealType[] = ["BREAKFAST", "LUNCH", "DINNER"];
 
+function toISODate(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
+    date.getDate()
+  ).padStart(2, "0")}`;
+}
+
 export function useAddCustomerForm() {
   const router = useRouter();
   const { data: mealPlans } = useMealPlansQuery();
@@ -23,14 +29,19 @@ export function useAddCustomerForm() {
   const [profile, setProfile] = useState<CustomerProfileFormValues>({
     name: "",
     phone: "",
+    whatsappSameAsPhone: true,
+    whatsappNumber: "",
+    email: "",
     address: "",
     note: "",
-    avatarUrl: null,
+    dietPreference: "EITHER",
+    advanceAmount: "",
   });
 
   const [mealTypes, setMealTypes] = useState<CustomerMealTypeSelection[]>([]);
   const [pricingMethod, setPricingMethod] = useState<PricingMethod>("PER_MEAL");
   const [combinedMonthlyPrice, setCombinedMonthlyPrice] = useState(0);
+  const [mealStartDate, setMealStartDate] = useState(() => toISODate(new Date()));
 
   // Suggested default price per meal type comes straight from the vendor's
   // configured meal plans — purely derived, never edited.
@@ -59,7 +70,7 @@ export function useAddCustomerForm() {
       if (!plan) continue;
       selections.push({ type, active: false, monthlyPrice: plan.basePrice ?? 0 });
     }
-     
+
     setMealTypes(selections);
   }, [mealPlans]);
 
@@ -75,8 +86,12 @@ export function useAddCustomerForm() {
 
     try {
       await createCustomerMutation.mutateAsync({
-        profile,
+        profile: {
+          ...profile,
+          whatsappNumber: profile.whatsappSameAsPhone ? profile.phone : profile.whatsappNumber,
+        },
         subscription: { mealTypes, pricingMethod, combinedMonthlyPrice },
+        mealStartDate,
       });
       router.push(ROUTES.VENDOR.CUSTOMERS);
     } catch {
@@ -91,22 +106,33 @@ export function useAddCustomerForm() {
     : null;
 
   return {
-    avatarUrl: profile.avatarUrl,
-    setAvatarUrl: (value: string | null) => updateProfile("avatarUrl", value),
     name: profile.name,
     setName: (value: string) => updateProfile("name", value),
     phone: profile.phone,
     setPhone: (value: string) => updateProfile("phone", value),
+    whatsappSameAsPhone: profile.whatsappSameAsPhone,
+    setWhatsappSameAsPhone: (value: boolean) => updateProfile("whatsappSameAsPhone", value),
+    whatsappNumber: profile.whatsappNumber,
+    setWhatsappNumber: (value: string) => updateProfile("whatsappNumber", value),
+    email: profile.email,
+    setEmail: (value: string) => updateProfile("email", value),
     address: profile.address,
     setAddress: (value: string) => updateProfile("address", value),
     note: profile.note,
     setNote: (value: string) => updateProfile("note", value),
+    dietPreference: profile.dietPreference,
+    setDietPreference: (value: CustomerProfileFormValues["dietPreference"]) =>
+      updateProfile("dietPreference", value),
+    advanceAmount: profile.advanceAmount,
+    setAdvanceAmount: (value: string) => updateProfile("advanceAmount", value),
     mealTypes,
     setMealTypes,
     pricingMethod,
     setPricingMethod,
     combinedMonthlyPrice,
     setCombinedMonthlyPrice,
+    mealStartDate,
+    setMealStartDate,
     suggestedPrices,
     isSubmitting: createCustomerMutation.isPending,
     submitError,

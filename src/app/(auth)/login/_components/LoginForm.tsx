@@ -111,7 +111,7 @@ export function LoginForm() {
             </Label>
           </div>
 
-          <Button type="submit" className="h-11 w-full" disabled={isSubmitting}>
+          <Button type="submit" className="h-11 w-full" loading={isSubmitting}>
             Sign in
           </Button>
         </form>

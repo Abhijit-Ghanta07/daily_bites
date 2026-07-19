@@ -212,9 +212,10 @@ export default function AddInvoicePage() {
         <Button
           className="h-11 w-full"
           disabled={!canSubmit}
+          loading={isSubmitting}
           onClick={handleSubmit}
         >
-          {isSubmitting ? "Generating…" : "Generate Invoice"}
+          Generate Invoice
         </Button>
         {error && <p className="body-sm text-destructive">{error}</p>}
       </div>

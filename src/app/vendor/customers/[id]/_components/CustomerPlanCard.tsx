@@ -12,6 +12,21 @@ function formatCurrency(amount: number) {
   return `₹${amount.toLocaleString("en-IN")}`;
 }
 
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function formatTime(time: string | null) {
+  if (!time) return null;
+  const [hours, minutes] = time.split(":").map(Number);
+  const date = new Date(2000, 0, 1, hours, minutes);
+  return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+}
+
 type CustomerPlanCardProps = {
   subscription: Subscription | null | undefined;
   loading?: boolean;
@@ -49,15 +64,47 @@ export function CustomerPlanCard({ subscription, loading }: CustomerPlanCardProp
           <span className="headline-sm text-on-surface">{formatCurrency(total)}/mo</span>
         </CardAction>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2">
-        {subscription.meals.map((meal) => (
-          <div key={meal.id} className="flex items-center justify-between">
-            <span className="body-sm text-on-surface">{formatMealType(meal.mealType)}</span>
-            <span className="body-sm text-on-surface-variant">
-              {formatCurrency(meal.price ?? meal.mealPlan.basePrice ?? 0)}/mo
-            </span>
-          </div>
-        ))}
+      <CardContent className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <span className="label-sm text-on-surface-variant">Starting</span>
+          <span className="body-sm text-on-surface">{formatDate(subscription.startDate)}</span>
+        </div>
+
+        {subscription.meals.map((meal) => {
+          const time = formatTime(meal.mealPlan.time);
+
+          return (
+            <div key={meal.id} className="flex flex-col gap-1 rounded-lg border border-border p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="body-md text-on-surface">{formatMealType(meal.mealType)}</span>
+                {/* A flat monthly rate covers every meal together — showing a
+                    per-meal price here would just be the plan's base price,
+                    not what the customer actually pays for that meal. */}
+                {subscription.pricingMethod === "PER_MEAL" && (
+                  <span className="body-sm text-on-surface-variant">
+                    {formatCurrency(meal.price ?? meal.mealPlan.basePrice ?? 0)}/mo
+                  </span>
+                )}
+              </div>
+
+              {time && (
+                <p className="body-sm text-on-surface-variant">Delivered at {time}</p>
+              )}
+
+              {meal.mealPlan.menuItems.length > 0 && (
+                <p className="body-sm text-on-surface-variant">
+                  Menu: {meal.mealPlan.menuItems.join(", ")}
+                </p>
+              )}
+
+              {meal.mealPlan.note && (
+                <p className="body-sm text-on-surface-variant italic">
+                  Note: {meal.mealPlan.note}
+                </p>
+              )}
+            </div>
+          );
+        })}
       </CardContent>
     </Card>
   );

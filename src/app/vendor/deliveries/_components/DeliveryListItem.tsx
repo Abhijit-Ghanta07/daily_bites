@@ -49,7 +49,7 @@ export function DeliveryListItem({
   selected = false,
   onToggleSelect,
 }: DeliveryListItemProps) {
-  const [isPending, setIsPending] = useState(false);
+  const [pendingStatus, setPendingStatus] = useState<DeliveryStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const nextStatuses = ALLOWED_DELIVERY_TRANSITIONS[delivery.status] ?? [];
@@ -61,10 +61,10 @@ export function DeliveryListItem({
     .join(" · ");
 
   async function handleUpdate(status: DeliveryStatus) {
-    setIsPending(true);
+    setPendingStatus(status);
     setError(null);
     const message = await onUpdateStatus(delivery.id, status);
-    setIsPending(false);
+    setPendingStatus(null);
     if (message) setError(message);
   }
 
@@ -115,7 +115,12 @@ export function DeliveryListItem({
         {nextStatuses.length > 0 && (
           <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
             {primaryStatus && (
-              <Button size="sm" disabled={isPending} onClick={() => handleUpdate(primaryStatus)}>
+              <Button
+                size="sm"
+                disabled={pendingStatus !== null}
+                loading={pendingStatus === primaryStatus}
+                onClick={() => handleUpdate(primaryStatus)}
+              >
                 Mark {formatDeliveryStatus(primaryStatus)}
               </Button>
             )}
@@ -124,7 +129,8 @@ export function DeliveryListItem({
                 key={status}
                 size="sm"
                 variant="destructive"
-                disabled={isPending}
+                disabled={pendingStatus !== null}
+                loading={pendingStatus === status}
                 onClick={() => handleUpdate(status)}
               >
                 {formatDeliveryStatus(status)}

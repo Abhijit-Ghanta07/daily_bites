@@ -29,3 +29,9 @@ export const getInvoices = async (filters: GetInvoicesFilters = {}) => {
     customerAddress: invoice.customer.address,
   }));
 };
+
+// The PATCH response doesn't nest the customer relation (see includeDetails
+// on the backend), so this omits the customer-derived fields rather than
+// lying about them — callers rely on the invalidated list refetch anyway.
+export const updateInvoiceStatus = (id: number, status: InvoiceStatus) =>
+  unwrap<InvoiceWithoutCustomerFields>(authApi.patch(`/invoices/${id}`, { status }));

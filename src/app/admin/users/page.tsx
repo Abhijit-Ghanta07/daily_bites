@@ -31,9 +31,10 @@ export default function UsersPage() {
   });
 
   return (
-    <div className="flex h-full flex-col p-4">
-      {/* Header, role pills and search/sort stay pinned; only the list below scrolls. */}
-      <div className="flex flex-col gap-5 pb-5">
+    <div className="flex flex-col p-4">
+      {/* Header, role pills and search/sort stay pinned to the top of the
+          scroll area; only the list scrolls underneath. */}
+      <div className="sticky top-0 z-10 flex flex-col gap-5 bg-background pb-5">
         <div className="flex items-start justify-between gap-3">
           <h1 className="headline-lg-mobile text-on-surface">Vendors & Staff</h1>
           <Link href={ROUTES.ADMIN.USER_ADD} className={buttonVariants({ size: "sm" })}>
@@ -66,7 +67,7 @@ export default function UsersPage() {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto pb-4">
+      <div className="pb-4">
         {error && (
           <p className="body-sm rounded-lg border border-border bg-card p-4 text-center text-destructive">
             Failed to load accounts: {error.message}

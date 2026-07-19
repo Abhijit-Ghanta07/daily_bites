@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter, Manrope } from "next/font/google";
+import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
 
+import { Toaster } from "@/components/ui/sonner";
 import { QueryProvider } from "@/providers/QueryProvider";
 
 const inter = Inter({
@@ -39,7 +41,9 @@ export default function RootLayout({
           hydrates, triggering false-positive mismatch warnings. This only
           suppresses attribute diffs on <body> itself, not its children. */}
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        <NextTopLoader color="#00288e" height={3} showSpinner={false} />
         <QueryProvider>{children}</QueryProvider>
+        <Toaster />
       </body>
     </html>
   );

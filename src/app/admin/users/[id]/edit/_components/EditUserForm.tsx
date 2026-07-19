@@ -188,17 +188,22 @@ export function EditUserForm({ user }: EditUserFormProps) {
 
       {error && <p className="body-sm text-destructive">{error}</p>}
 
-      <Button className="h-11 w-full" disabled={!canSubmit} onClick={saveChanges}>
-        {isSubmitting ? "Saving…" : "Save Changes"}
+      <Button
+        className="h-11 w-full"
+        disabled={!canSubmit}
+        loading={isSubmitting}
+        onClick={saveChanges}
+      >
+        Save Changes
       </Button>
 
       <Button
         variant="destructive"
         className="h-11 w-full"
-        disabled={isDeleting}
+        loading={isDeleting}
         onClick={deleteAccount}
       >
-        {isDeleting ? "Deleting…" : "Delete Account"}
+        Delete Account
       </Button>
     </div>
   );

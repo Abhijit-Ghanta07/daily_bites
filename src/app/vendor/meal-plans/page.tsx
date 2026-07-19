@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { MealPlanHeader } from "./_components/MealPlanHeader";
 import { MealPlanOverviewList } from "./_components/MealPlanOverviewList";
@@ -15,9 +16,10 @@ export default function MealPlansPage() {
   const { data: mealPlans, isLoading: loading, error } = useMealPlansQuery(debouncedQuery.trim() || undefined);
 
   return (
-    <div className="flex h-full flex-col p-4">
-      {/* Header and search stay pinned; only the list below scrolls. */}
-      <div className="flex flex-col gap-5 pb-5">
+    <div className="flex flex-col p-4">
+      {/* Header and search stay pinned to the top of the scroll area; only
+          the list scrolls underneath. */}
+      <div className="sticky top-0 z-10 flex flex-col gap-5 bg-background pb-5">
         <MealPlanHeader />
 
         <div className="relative">
@@ -32,9 +34,13 @@ export default function MealPlansPage() {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto pb-4">
+      <div className="pb-4">
         {loading && (
-          <p className="body-sm text-on-surface-variant">Loading meal plans…</p>
+          <div className="flex flex-col gap-3">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <Skeleton key={index} className="h-20 w-full rounded-lg" />
+            ))}
+          </div>
         )}
 
         {error && (
