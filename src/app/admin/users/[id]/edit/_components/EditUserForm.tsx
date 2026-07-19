@@ -9,9 +9,17 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
 import type { Role } from "@/types/auth";
 import type { AdminUser } from "../../../_query/users-api";
 import { useEditUserForm } from "../_hooks/useEditUserForm";
@@ -21,9 +29,6 @@ const ROLE_OPTIONS: { label: string; value: Role }[] = [
   { label: "Staff", value: "STAFF" },
   { label: "Admin", value: "ADMIN" },
 ];
-
-const SELECT_CLASSES =
-  "h-11 w-full rounded-lg border border-input bg-muted px-3.5 py-2.5 text-base outline-none transition-colors focus-visible:border-ring focus-visible:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 md:text-sm dark:bg-input/30";
 
 type EditUserFormProps = {
   user: AdminUser;
@@ -59,152 +64,158 @@ export function EditUserForm({ user }: EditUserFormProps) {
   } = useEditUserForm(user);
 
   return (
-    <div className="flex flex-col gap-5">
-      <Card>
-        <CardHeader>
-          <CardTitle>Account</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label>Role</Label>
-            <div className="flex gap-2">
-              {ROLE_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => setRole(option.value)}
-                  className={cn(
-                    "label-sm flex-1 rounded-full border px-3 py-2 transition-colors",
-                    role === option.value
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card text-on-surface-variant"
-                  )}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {role === "STAFF" && (
+    <div className="flex flex-col gap-6">
+      <div className="grid gap-6 lg:grid-cols-[320px_1fr] lg:items-start">
+        <Card>
+          <CardHeader>
+            <CardTitle>Account</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="user-vendor">Works under vendor</Label>
-              <select
-                id="user-vendor"
-                value={vendorId}
-                onChange={(event) =>
-                  setVendorId(event.target.value ? Number(event.target.value) : "")
-                }
-                className={SELECT_CLASSES}
-              >
-                <option value="">Select a vendor</option>
-                {vendors.map((vendor) => (
-                  <option key={vendor.id} value={vendor.id}>
-                    {vendor.name}
-                  </option>
-                ))}
-              </select>
+              <Label>Role</Label>
+              <Tabs value={role} onValueChange={(value) => setRole(value as Role)}>
+                <TabsList className="w-full">
+                  {ROLE_OPTIONS.map((option) => (
+                    <TabsTrigger
+                      key={option.value}
+                      value={option.value}
+                      className="flex-1"
+                    >
+                      {option.label}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
             </div>
-          )}
 
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <Label htmlFor="user-active">Active</Label>
+            {role === "STAFF" && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="user-vendor">Works under vendor</Label>
+                <Select
+                  value={vendorId === "" ? null : vendorId}
+                  onValueChange={(value) => setVendorId(value ?? "")}
+                >
+                  <SelectTrigger id="user-vendor">
+                    <SelectValue placeholder="Select a vendor" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {vendors.map((vendor) => (
+                      <SelectItem key={vendor.id} value={vendor.id}>
+                        {vendor.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <Label htmlFor="user-active">Active</Label>
+                <p className="body-sm text-on-surface-variant">
+                  Disabled accounts can&apos;t log in.
+                </p>
+              </div>
+              <Switch id="user-active" checked={isActive} onCheckedChange={setIsActive} />
+            </div>
+
+            <Separator />
+
+            <div className="flex flex-col gap-2">
+              <p className="label-md text-foreground">Danger zone</p>
               <p className="body-sm text-on-surface-variant">
-                Disabled accounts can&apos;t log in.
+                Permanently remove this account. This cannot be undone.
               </p>
+              <Button
+                variant="destructive"
+                loading={isDeleting}
+                onClick={deleteAccount}
+                className="self-start"
+              >
+                Delete Account
+              </Button>
             </div>
-            <Switch id="user-active" checked={isActive} onCheckedChange={setIsActive} />
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Profile</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="user-name">Name</Label>
-            <Input
-              id="user-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </div>
+        <Card>
+          <CardHeader>
+            <CardTitle>Profile</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="user-name">Name</Label>
+              <Input
+                id="user-name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="user-email">Email</Label>
-            <Input
-              id="user-email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="user-email">Email</Label>
+                <Input
+                  id="user-email"
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="user-phone">Phone Number</Label>
-            <Input
-              id="user-phone"
-              type="tel"
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-            />
-          </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="user-phone">Phone Number</Label>
+                <Input
+                  id="user-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                />
+              </div>
+            </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="user-whatsapp">WhatsApp Number</Label>
-            <Input
-              id="user-whatsapp"
-              type="tel"
-              value={whatsappNumber}
-              onChange={(event) => setWhatsappNumber(event.target.value)}
-            />
-          </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="user-whatsapp">WhatsApp Number</Label>
+                <Input
+                  id="user-whatsapp"
+                  type="tel"
+                  value={whatsappNumber}
+                  onChange={(event) => setWhatsappNumber(event.target.value)}
+                />
+              </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="user-address">Address</Label>
-            <Textarea
-              id="user-address"
-              rows={2}
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-            />
-          </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="user-address">Address</Label>
+                <Textarea
+                  id="user-address"
+                  rows={1}
+                  value={address}
+                  onChange={(event) => setAddress(event.target.value)}
+                />
+              </div>
+            </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="user-password">New Password</Label>
-            <Input
-              id="user-password"
-              type="password"
-              placeholder="Leave blank to keep the current password"
-              value={newPassword}
-              onChange={(event) => setNewPassword(event.target.value)}
-            />
-          </div>
-        </CardContent>
-      </Card>
+            <div className="flex flex-col gap-1.5 sm:w-1/2 sm:pr-2">
+              <Label htmlFor="user-password">New Password</Label>
+              <Input
+                id="user-password"
+                type="password"
+                placeholder="Leave blank to keep the current password"
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-      {error && <p className="body-sm text-destructive">{error}</p>}
-
-      <Button
-        className="h-11 w-full"
-        disabled={!canSubmit}
-        loading={isSubmitting}
-        onClick={saveChanges}
-      >
-        Save Changes
-      </Button>
-
-      <Button
-        variant="destructive"
-        className="h-11 w-full"
-        loading={isDeleting}
-        onClick={deleteAccount}
-      >
-        Delete Account
-      </Button>
+      <div className="flex items-center justify-end gap-3">
+        {error && <p className="body-sm text-destructive">{error}</p>}
+        <Button disabled={!canSubmit} loading={isSubmitting} onClick={saveChanges}>
+          Save Changes
+        </Button>
+      </div>
     </div>
   );
 }

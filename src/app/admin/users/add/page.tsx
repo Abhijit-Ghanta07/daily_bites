@@ -8,7 +8,7 @@ import { AddUserForm } from "./_components/AddUserForm";
 
 export default function AddUserPage() {
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="flex flex-col gap-6">
       <div className="flex items-center gap-3">
         <Link
           href={ROUTES.ADMIN.USERS}
@@ -17,7 +17,12 @@ export default function AddUserPage() {
         >
           <ArrowLeft className="size-4" />
         </Link>
-        <h1 className="headline-lg-mobile text-on-surface">Onboard Account</h1>
+        <div>
+          <p className="label-sm text-muted-foreground">Users</p>
+          <h1 className="headline-lg-mobile text-foreground lg:headline-lg">
+            Add Account
+          </h1>
+        </div>
       </div>
 
       {/* Suspense boundary: the form reads ?vendorId= via useSearchParams

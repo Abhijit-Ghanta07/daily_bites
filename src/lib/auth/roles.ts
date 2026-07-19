@@ -28,6 +28,14 @@ export function canAccessPath(role: Role, pathname: string): boolean {
   return false;
 }
 
+// Routes that need no session and aren't gated by canAccessPath — the login
+// screen and the legal/help pages linked from its footer.
+const PUBLIC_PATHS: string[] = [ROUTES.AUTH.LOGIN, ...Object.values(ROUTES.LEGAL)];
+
+export function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.includes(pathname);
+}
+
 /**
  * The role-appropriate flavor of the routes shared by every role
  * (dashboard/customers/deliveries/profile). Staff get their own tree;

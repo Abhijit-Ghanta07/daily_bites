@@ -1,14 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { Download, Share, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ROUTES } from "@/lib/routes";
 import type { BeforeInstallPromptEvent } from "@/types/pwa";
 
-const DISMISS_KEY = "dailybites:install-banner-dismissed-at";
-const DISMISS_FOR_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
+const SEEN_KEY = "dailybites:install-banner-seen";
+
+// Only ever offered where a user actually lands: the login screen, or a
+// role's dashboard right after signing in — never mid-navigation on some
+// deep page.
+const ELIGIBLE_PATHS: string[] = [
+  ROUTES.AUTH.LOGIN,
+  ROUTES.VENDOR.DASHBOARD,
+  ROUTES.STAFF.DASHBOARD,
+  ROUTES.ADMIN.USERS,
+];
 
 type PromptState =
   | { kind: "hidden" }
@@ -29,21 +40,27 @@ function isIosSafari() {
   return isIos && isSafari;
 }
 
-function wasRecentlyDismissed() {
-  const dismissedAt = localStorage.getItem(DISMISS_KEY);
-  if (!dismissedAt) return false;
-  return Date.now() - Number(dismissedAt) < DISMISS_FOR_MS;
+function hasBeenSeen() {
+  return localStorage.getItem(SEEN_KEY) === "1";
+}
+
+function markSeen() {
+  localStorage.setItem(SEEN_KEY, "1");
 }
 
 export function InstallPwaBanner() {
+  const pathname = usePathname();
+  const eligible = ELIGIBLE_PATHS.includes(pathname);
   const [state, setState] = useState<PromptState>({ kind: "hidden" });
 
   useEffect(() => {
-    if (isStandalone() || wasRecentlyDismissed()) return;
+    if (!eligible || isStandalone() || hasBeenSeen()) return;
 
     if (isIosSafari()) {
       // Client-only UA check — can't run during SSR, so it's read once on
-      // mount rather than derived during render.
+      // mount rather than derived during render. Marked seen immediately so
+      // it never reappears on a later visit, dismissed or not.
+      markSeen();
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setState({ kind: "ios" });
       return;
@@ -51,6 +68,7 @@ export function InstallPwaBanner() {
 
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
+      markSeen();
       setState({ kind: "install", event: event as BeforeInstallPromptEvent });
     };
 
@@ -63,10 +81,10 @@ export function InstallPwaBanner() {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
       window.removeEventListener("appinstalled", handleAppInstalled);
     };
-  }, []);
+  }, [eligible]);
 
   function dismiss() {
-    localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    markSeen();
     setState({ kind: "hidden" });
   }
 
@@ -78,17 +96,20 @@ export function InstallPwaBanner() {
     setState({ kind: "hidden" });
   }
 
-  const visible = state.kind !== "hidden";
+  // Gating on `eligible` here (not just inside the effect) means the banner
+  // instantly hides the moment the user navigates off an eligible page,
+  // instead of lingering from state set while they were still on it.
+  const visible = eligible && state.kind !== "hidden";
   const showIosHint = state.kind === "ios";
 
   return (
     <div
-      className={`fixed inset-x-4 bottom-4 z-50 mx-auto max-w-sm transition-all duration-300 ease-out sm:right-4 sm:left-auto ${
+      className={`fixed inset-x-4 top-4 z-50 mx-auto max-w-sm transition-all duration-300 ease-out sm:right-4 sm:left-auto ${
         visible
           ? "translate-y-0 opacity-100"
-          : "pointer-events-none translate-y-6 opacity-0"
+          : "pointer-events-none -translate-y-6 opacity-0"
       }`}
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      style={{ paddingTop: "env(safe-area-inset-top)" }}
       aria-hidden={!visible}
     >
       <div className="relative flex items-center gap-3 rounded-xl bg-card p-4 text-card-foreground shadow-lg ring-1 ring-foreground/15">

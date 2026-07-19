@@ -10,6 +10,13 @@ export const ROUTES = {
     LOGIN: "/login",
   },
 
+  LEGAL: {
+    TERMS: "/terms",
+    PRIVACY: "/privacy",
+    SUPPORT: "/support",
+    SAFETY: "/safety",
+  },
+
   VENDOR: {
     DASHBOARD: "/vendor/dashboard",
     CUSTOMERS: "/vendor/customers",

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -68,9 +69,9 @@ export function VendorStaffCard({ vendor }: VendorStaffCardProps) {
                   </p>
                 </div>
                 {!member.isActive && (
-                  <span className="label-sm shrink-0 rounded-full bg-error-container px-2.5 py-1 text-on-error-container">
+                  <Badge variant="destructive" className="shrink-0">
                     Disabled
-                  </span>
+                  </Badge>
                 )}
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
               </Link>

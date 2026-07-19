@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { canAccessPath, getHomeRouteForRole } from "@/lib/auth/roles";
+import { canAccessPath, getHomeRouteForRole, isPublicPath } from "@/lib/auth/roles";
 import type { Role } from "@/types/auth";
 
 const TOKEN_COOKIE = "db_token";
@@ -28,7 +28,7 @@ export default function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isLoginPage = pathname === "/login";
 
-  if (!role && !isLoginPage) {
+  if (!role && !isPublicPath(pathname)) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
@@ -38,7 +38,7 @@ export default function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(getHomeRouteForRole(role), request.url));
   }
 
-  if (role && !canAccessPath(role, pathname)) {
+  if (role && !isPublicPath(pathname) && !canAccessPath(role, pathname)) {
     return NextResponse.redirect(new URL(getHomeRouteForRole(role), request.url));
   }
 
@@ -46,5 +46,7 @@ export default function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next|favicon.ico|assets|images|logos|fonts).*)"],
+  matcher: [
+    "/((?!_next|favicon.ico|sw.js|manifest.webmanifest|offline.html|icons|assets|images|logos|fonts).*)",
+  ],
 };
