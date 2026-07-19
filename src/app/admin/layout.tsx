@@ -1,4 +1,4 @@
-import { DashboardShell } from "@/components/layout/DashboardShell";
+import { AdminShell } from "@/components/layout/AdminShell";
 import { AuthProvider } from "@/providers/AuthProvider";
 
 export default function AdminLayout({
@@ -8,7 +8,7 @@ export default function AdminLayout({
 }>) {
   return (
     <AuthProvider>
-      <DashboardShell>{children}</DashboardShell>
+      <AdminShell>{children}</AdminShell>
     </AuthProvider>
   );
 }

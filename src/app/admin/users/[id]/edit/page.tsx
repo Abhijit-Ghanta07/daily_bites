@@ -19,7 +19,7 @@ export default function EditUserPage() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-5 p-4">
+      <div className="flex flex-col gap-5">
         <p className="body-sm text-on-surface-variant">Loading account…</p>
       </div>
     );
@@ -27,7 +27,7 @@ export default function EditUserPage() {
 
   if (error instanceof ApiError && error.statusCode === 404) {
     return (
-      <div className="flex flex-col gap-5 p-4">
+      <div className="flex flex-col gap-5">
         <p className="body-sm text-on-surface-variant">
           Account not found.{" "}
           <Link href={ROUTES.ADMIN.USERS} className="text-primary underline">
@@ -40,7 +40,7 @@ export default function EditUserPage() {
 
   if (error || !user) {
     return (
-      <div className="flex flex-col gap-5 p-4">
+      <div className="flex flex-col gap-5">
         <p className="body-sm text-destructive">
           Failed to load account{error ? `: ${error.message}` : "."}
         </p>
@@ -49,7 +49,7 @@ export default function EditUserPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="flex flex-col gap-6">
       <div className="flex items-center gap-3">
         <Link
           href={ROUTES.ADMIN.USERS}
@@ -58,12 +58,17 @@ export default function EditUserPage() {
         >
           <ArrowLeft className="size-4" />
         </Link>
-        <h1 className="headline-lg-mobile text-on-surface">Edit Account</h1>
+        <div>
+          <p className="label-sm text-muted-foreground">Users</p>
+          <h1 className="headline-lg-mobile text-foreground lg:headline-lg">
+            {user.name}
+          </h1>
+        </div>
       </div>
 
-      {user.role === "VENDOR" && <VendorStaffCard vendor={user} />}
-
       <EditUserForm user={user} />
+
+      {user.role === "VENDOR" && <VendorStaffCard vendor={user} />}
     </div>
   );
 }
