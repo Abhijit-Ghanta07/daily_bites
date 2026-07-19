@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import { getInvoiceDueDate, isInvoiceOverdue } from "@/types/invoice";
-import type { InvoiceDetail } from "@/types/invoice";
+import { formatInvoiceStatus, getInvoiceDueDate } from "@/types/invoice";
+import type { InvoiceDetail, InvoiceStatus } from "@/types/invoice";
 
-type DisplayStatus = "Paid" | "Unpaid" | "Overdue";
-
-const STATUS_STYLES: Record<DisplayStatus, string> = {
-  Paid: "bg-success-container text-on-success-container",
-  Unpaid: "bg-muted text-on-surface-variant",
-  Overdue: "bg-error-container text-on-error-container",
+const STATUS_STYLES: Record<InvoiceStatus, string> = {
+  GENERATED: "bg-primary-container/15 text-primary",
+  UNPAID: "bg-muted text-on-surface-variant",
+  OVERDUE: "bg-error-container text-on-error-container",
+  PAID: "bg-success-container text-on-success-container",
 };
 
 function formatDate(value: string) {
@@ -28,12 +28,6 @@ type InvoiceDetailsHeaderProps = {
 };
 
 export function InvoiceDetailsHeader({ invoice }: InvoiceDetailsHeaderProps) {
-  const displayStatus: DisplayStatus = isInvoiceOverdue(invoice)
-    ? "Overdue"
-    : invoice.status === "PAID"
-      ? "Paid"
-      : "Unpaid";
-
   return (
     <div className="flex items-center gap-3">
       <Link
@@ -52,11 +46,12 @@ export function InvoiceDetailsHeader({ invoice }: InvoiceDetailsHeaderProps) {
           <span
             className={cn(
               "label-sm shrink-0 rounded-full px-2.5 py-1",
-              STATUS_STYLES[displayStatus]
+              STATUS_STYLES[invoice.status]
             )}
           >
-            {displayStatus}
+            {formatInvoiceStatus(invoice.status)}
           </span>
+          {invoice.isManual && <Badge variant="outline">Manual</Badge>}
         </div>
         <p className="body-sm text-on-surface-variant">
           Due {formatDate(getInvoiceDueDate(invoice))}

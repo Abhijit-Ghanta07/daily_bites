@@ -47,7 +47,9 @@ type RawInvoiceListItem = InvoiceWithoutCustomerFields & {
   customer: { name: string; phone: string | null; email: string | null; address: string | null };
 };
 
-// The pending-invoices card only ever asks for UNPAID invoices.
+// The pending-invoices card fetches everything and filters out PAID
+// client-side (see useUnpaidInvoicesQuery), since "pending" now spans
+// GENERATED/UNPAID/OVERDUE.
 export const getInvoices = async (filters: GetInvoicesFilters = {}) => {
   const raw = await unwrap<RawInvoiceListItem[]>(authApi.get("/invoices", { params: filters }));
   return raw.map((invoice) => ({

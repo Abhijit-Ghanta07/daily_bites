@@ -26,7 +26,7 @@ type RawInvoiceListItem = InvoiceWithoutCustomerFields & {
 };
 
 // The customers list cross-references invoices to derive the "Overdue" tile
-// (an overdue customer = one with an UNPAID invoice past its period end).
+// (an overdue customer = one with an invoice in OVERDUE status).
 export const getInvoices = async (filters: GetInvoicesFilters = {}) => {
   const raw = await unwrap<RawInvoiceListItem[]>(authApi.get("/invoices", { params: filters }));
   return raw.map((invoice) => ({

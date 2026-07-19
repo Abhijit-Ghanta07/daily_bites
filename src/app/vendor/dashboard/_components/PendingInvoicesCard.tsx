@@ -10,8 +10,15 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import type { Invoice } from "@/types/invoice";
-import { getInvoiceDueDate, isInvoiceOverdue } from "@/types/invoice";
+import type { Invoice, InvoiceStatus } from "@/types/invoice";
+import { formatInvoiceStatus, getInvoiceDueDate, isInvoiceOverdue } from "@/types/invoice";
+
+const STATUS_STYLES: Record<InvoiceStatus, string> = {
+  GENERATED: "bg-primary-container/15 text-primary",
+  UNPAID: "bg-muted text-on-surface-variant",
+  OVERDUE: "bg-error-container text-on-error-container",
+  PAID: "bg-success-container text-on-success-container",
+};
 
 function formatCurrency(amount: number) {
   return `₹${amount.toLocaleString("en-IN")}`;
@@ -66,7 +73,6 @@ export function PendingInvoicesCard({ invoices, loading }: PendingInvoicesCardPr
         ) : (
           <div className="flex max-h-64 flex-col gap-1 overflow-y-auto pr-1">
             {sorted.map((invoice) => {
-              const overdue = isInvoiceOverdue(invoice);
               return (
                 <div
                   key={invoice.id}
@@ -96,12 +102,10 @@ export function PendingInvoicesCard({ invoices, loading }: PendingInvoicesCardPr
                     <span
                       className={cn(
                         "label-sm rounded-full px-2 py-0.5",
-                        overdue
-                          ? "bg-error-container text-on-error-container"
-                          : "bg-muted text-on-surface-variant"
+                        STATUS_STYLES[invoice.status]
                       )}
                     >
-                      {overdue ? "Overdue" : "Unpaid"}
+                      {formatInvoiceStatus(invoice.status)}
                     </span>
                   </div>
                 </div>

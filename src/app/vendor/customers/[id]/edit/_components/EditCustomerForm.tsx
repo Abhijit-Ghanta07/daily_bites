@@ -72,7 +72,6 @@ export function EditCustomerForm({ customer }: EditCustomerFormProps) {
       />
 
       <CustomerMealTypesCard
-        customerId={String(customer.id)}
         mealTypes={mealTypes}
         onMealTypesChange={setMealTypes}
         pricingMethod={pricingMethod}

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 
 import { ROUTES } from "@/lib/routes";
 import { MealPlanDetailsHeader } from "./_components/MealPlanDetailsHeader";
+import { MealPlanInfoCard } from "./_components/MealPlanInfoCard";
 import { MealPlanMenuCard } from "./_components/MealPlanMenuCard";
 import { MealTypeSubscriberList } from "./_components/MealTypeSubscriberList";
 import { MealTypeSummaryCards } from "./_components/MealTypeSummaryCards";
@@ -48,6 +49,7 @@ export default function MealPlanDetailsPage() {
   return (
     <div className="flex flex-col gap-5 p-4">
       <MealPlanDetailsHeader plan={plan} />
+      <MealPlanInfoCard plan={plan} />
       <MealPlanMenuCard plan={plan} />
       <MealTypeSummaryCards plan={plan} />
       <MealTypeSubscriberList plan={plan} />

@@ -3,15 +3,15 @@ import Link from "next/link";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import { getInvoiceDueDate, isInvoiceOverdue } from "@/types/invoice";
+import { formatInvoiceStatus, getInvoiceDueDate } from "@/types/invoice";
+import type { InvoiceStatus } from "@/types/invoice";
 import type { CustomerInvoice } from "../_query/customer-details-api";
 
-type DisplayStatus = "Paid" | "Unpaid" | "Overdue";
-
-const STATUS_STYLES: Record<DisplayStatus, string> = {
-  Paid: "bg-success-container text-on-success-container",
-  Unpaid: "bg-muted text-on-surface-variant",
-  Overdue: "bg-error-container text-on-error-container",
+const STATUS_STYLES: Record<InvoiceStatus, string> = {
+  GENERATED: "bg-primary-container/15 text-primary",
+  UNPAID: "bg-muted text-on-surface-variant",
+  OVERDUE: "bg-error-container text-on-error-container",
+  PAID: "bg-success-container text-on-success-container",
 };
 
 function formatCurrency(amount: number) {
@@ -54,12 +54,6 @@ export function CustomerInvoicesCard({ invoices, loading }: CustomerInvoicesCard
         ) : (
           <div className="flex max-h-64 flex-col gap-1 overflow-y-auto pr-1">
             {sorted.map((invoice) => {
-              const displayStatus: DisplayStatus = isInvoiceOverdue(invoice)
-                ? "Overdue"
-                : invoice.status === "PAID"
-                  ? "Paid"
-                  : "Unpaid";
-
               return (
                 <Link
                   key={invoice.id}
@@ -79,10 +73,10 @@ export function CustomerInvoicesCard({ invoices, loading }: CustomerInvoicesCard
                     <span
                       className={cn(
                         "label-sm rounded-full px-2 py-0.5",
-                        STATUS_STYLES[displayStatus]
+                        STATUS_STYLES[invoice.status]
                       )}
                     >
-                      {displayStatus}
+                      {formatInvoiceStatus(invoice.status)}
                     </span>
                   </div>
                 </Link>

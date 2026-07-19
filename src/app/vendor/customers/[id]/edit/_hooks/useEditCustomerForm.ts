@@ -46,7 +46,7 @@ export function useEditCustomerForm(customer: Customer) {
   );
 
   const [mealTypes, setMealTypes] = useState<CustomerMealTypeSelection[]>(
-    ALL_MEAL_TYPES.map((type) => ({ type, active: false, monthlyPrice: 0 }))
+    ALL_MEAL_TYPES.map((type) => ({ type, active: false, pricePerMeal: 0 }))
   );
   const [pricingMethod, setPricingMethod] = useState<PricingMethod>("PER_MEAL");
   const [combinedMonthlyPrice, setCombinedMonthlyPrice] = useState(0);
@@ -89,7 +89,7 @@ export function useEditCustomerForm(customer: Customer) {
           return {
             type,
             active: Boolean(meal),
-            monthlyPrice: meal?.price ?? meal?.mealPlan.basePrice ?? 0,
+            pricePerMeal: meal?.price ?? meal?.mealPlan.basePrice ?? 0,
           };
         })
       );

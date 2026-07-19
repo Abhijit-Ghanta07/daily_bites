@@ -1,4 +1,4 @@
-export type InvoiceStatus = "UNPAID" | "PAID";
+export type InvoiceStatus = "GENERATED" | "UNPAID" | "OVERDUE" | "PAID";
 
 export type InvoiceItemType = "SUBSCRIPTION" | "EXTRA_MEAL";
 
@@ -8,9 +8,11 @@ export type InvoiceItem = {
   type: InvoiceItemType;
   description: string;
   mealType: string | null;
+  date: string | null;
   quantity: number | null;
   unitPrice: number | null;
   amount: number;
+  notes: string | null;
 };
 
 export type Invoice = {
@@ -28,6 +30,7 @@ export type Invoice = {
   extraMealsAmount: number;
   totalAmount: number;
   status: InvoiceStatus;
+  isManual: boolean;
   paidAt: string | null;
   createdAt: string;
   items: InvoiceItem[];
@@ -65,13 +68,25 @@ export type InvoiceDetail = Omit<Invoice, "customerName" | "customerPhone" | "cu
   extraMeals: InvoiceExtraMealLite[];
 };
 
-// The backend has no stored "Overdue" status or `dueDate` field — by
-// convention the due date is the billing period's end, and an invoice is
-// overdue once that date has passed while still UNPAID.
+// The backend has no separate `dueDate` field — by convention the due date
+// is the billing period's end.
 export function getInvoiceDueDate(invoice: Pick<Invoice, "periodEnd">): string {
   return invoice.periodEnd;
 }
 
-export function isInvoiceOverdue(invoice: Pick<Invoice, "status" | "periodEnd">): boolean {
-  return invoice.status === "UNPAID" && new Date(invoice.periodEnd) < new Date();
+// OVERDUE is a real, stored status (flipped by a backend sweep once
+// periodEnd passes while still GENERATED/UNPAID) rather than derived here.
+export function isInvoiceOverdue(invoice: Pick<Invoice, "status">): boolean {
+  return invoice.status === "OVERDUE";
+}
+
+const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
+  GENERATED: "Generated",
+  UNPAID: "Unpaid",
+  OVERDUE: "Overdue",
+  PAID: "Paid",
+};
+
+export function formatInvoiceStatus(status: InvoiceStatus): string {
+  return INVOICE_STATUS_LABELS[status];
 }

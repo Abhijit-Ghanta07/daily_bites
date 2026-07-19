@@ -56,7 +56,14 @@ export function MealPlanDetailsHeader({ plan }: MealPlanDetailsHeaderProps) {
     <div className="flex flex-col gap-2">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="headline-lg-mobile text-on-surface">{plan.name}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="headline-lg-mobile text-on-surface">{plan.name}</h1>
+            {!plan.isActive && (
+              <span className="label-sm rounded-full bg-error-container px-2.5 py-1 text-on-error-container">
+                Inactive
+              </span>
+            )}
+          </div>
           <p className="body-md text-on-surface-variant">{subtitle}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">

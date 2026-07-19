@@ -2,9 +2,21 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ChevronRight, Utensils } from "lucide-react";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import {
@@ -38,9 +50,14 @@ const NEGATIVE_STATUSES: DeliveryStatus[] = ["CANCELLED", "REJECTED"];
 
 type DeliveryListItemProps = {
   delivery: Delivery;
-  onUpdateStatus: (deliveryId: number, status: DeliveryStatus) => Promise<string | null>;
+  onUpdateStatus: (
+    deliveryId: number,
+    status: DeliveryStatus,
+    rejectionNote?: string
+  ) => Promise<string | null>;
   selected?: boolean;
   onToggleSelect?: (deliveryId: number) => void;
+  guestMealCount?: number;
 };
 
 export function DeliveryListItem({
@@ -48,9 +65,12 @@ export function DeliveryListItem({
   onUpdateStatus,
   selected = false,
   onToggleSelect,
+  guestMealCount = 0,
 }: DeliveryListItemProps) {
   const [pendingStatus, setPendingStatus] = useState<DeliveryStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [rejectDialogStatus, setRejectDialogStatus] = useState<DeliveryStatus | null>(null);
+  const [rejectionNote, setRejectionNote] = useState("");
 
   const nextStatuses = ALLOWED_DELIVERY_TRANSITIONS[delivery.status] ?? [];
   const primaryStatus = nextStatuses.find((status) => !NEGATIVE_STATUSES.includes(status));
@@ -60,12 +80,24 @@ export function DeliveryListItem({
     .filter((field): field is string => Boolean(field))
     .join(" · ");
 
-  async function handleUpdate(status: DeliveryStatus) {
+  async function handleUpdate(status: DeliveryStatus, note?: string) {
     setPendingStatus(status);
     setError(null);
-    const message = await onUpdateStatus(delivery.id, status);
+    const message = await onUpdateStatus(delivery.id, status, note);
     setPendingStatus(null);
     if (message) setError(message);
+  }
+
+  function openRejectDialog(status: DeliveryStatus) {
+    setRejectionNote("");
+    setRejectDialogStatus(status);
+  }
+
+  async function confirmReject() {
+    if (!rejectDialogStatus) return;
+    const status = rejectDialogStatus;
+    setRejectDialogStatus(null);
+    await handleUpdate(status, rejectionNote.trim() || undefined);
   }
 
   return (
@@ -102,7 +134,15 @@ export function DeliveryListItem({
           </span>
         </div>
 
-        <p className="body-sm text-on-surface-variant">{formatMealType(delivery.mealType)}</p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <p className="body-sm text-on-surface-variant">{formatMealType(delivery.mealType)}</p>
+          {guestMealCount > 0 && (
+            <span className="label-sm flex items-center gap-1 rounded-full bg-tertiary-container px-2 py-0.5 text-on-tertiary-container">
+              <Utensils className="size-3" />
+              {guestMealCount} guest meal{guestMealCount > 1 ? "s" : ""}
+            </span>
+          )}
+        </div>
 
         {contactLine && (
           <p className="body-sm truncate text-on-surface-variant">{contactLine}</p>
@@ -112,35 +152,76 @@ export function DeliveryListItem({
           <p className="body-sm text-on-surface-variant italic">Note: {delivery.notes}</p>
         )}
 
-        {nextStatuses.length > 0 && (
-          <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-            {primaryStatus && (
-              <Button
-                size="sm"
-                disabled={pendingStatus !== null}
-                loading={pendingStatus === primaryStatus}
-                onClick={() => handleUpdate(primaryStatus)}
-              >
-                Mark {formatDeliveryStatus(primaryStatus)}
-              </Button>
-            )}
-            {negativeStatuses.map((status) => (
-              <Button
-                key={status}
-                size="sm"
-                variant="destructive"
-                disabled={pendingStatus !== null}
-                loading={pendingStatus === status}
-                onClick={() => handleUpdate(status)}
-              >
-                {formatDeliveryStatus(status)}
-              </Button>
-            ))}
-          </div>
+        {delivery.rejectionNote && (
+          <p className="body-sm text-destructive italic">Reason: {delivery.rejectionNote}</p>
         )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <Link
+            href={ROUTES.VENDOR.DELIVERY_DETAILS(String(delivery.id))}
+            className="label-sm flex items-center gap-0.5 text-primary hover:underline"
+          >
+            View details
+            <ChevronRight className="size-3.5" />
+          </Link>
+
+          {nextStatuses.length > 0 && (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {primaryStatus && (
+                <Button
+                  size="sm"
+                  disabled={pendingStatus !== null}
+                  loading={pendingStatus === primaryStatus}
+                  onClick={() => handleUpdate(primaryStatus)}
+                >
+                  Mark {formatDeliveryStatus(primaryStatus)}
+                </Button>
+              )}
+              {negativeStatuses.map((status) => (
+                <Button
+                  key={status}
+                  size="sm"
+                  variant="destructive"
+                  disabled={pendingStatus !== null}
+                  loading={pendingStatus === status}
+                  onClick={() => openRejectDialog(status)}
+                >
+                  {formatDeliveryStatus(status)}
+                </Button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {error && <p className="body-sm text-destructive">{error}</p>}
       </div>
+
+      <AlertDialog
+        open={rejectDialogStatus !== null}
+        onOpenChange={(open) => !open && setRejectDialogStatus(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogTitle>
+            {rejectDialogStatus ? `Mark ${formatDeliveryStatus(rejectDialogStatus)}` : ""}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            Add an optional reason — this is shown separately from the delivery&apos;s general note.
+          </AlertDialogDescription>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="reject-note">Reason</Label>
+            <Textarea
+              id="reject-note"
+              placeholder="e.g. customer unavailable, order refused…"
+              value={rejectionNote}
+              onChange={(event) => setRejectionNote(event.target.value)}
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmReject}>Confirm</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

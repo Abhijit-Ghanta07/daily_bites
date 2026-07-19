@@ -39,6 +39,7 @@ export type Delivery = {
   status: DeliveryStatus;
   deliveredAt: string | null;
   notes: string | null;
+  rejectionNote: string | null;
 };
 
 const MEAL_TYPE_LABELS: Record<MealType, string> = {

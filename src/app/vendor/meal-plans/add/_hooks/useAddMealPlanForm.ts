@@ -15,12 +15,13 @@ export function useAddMealPlanForm() {
   const [time, setTime] = useState("12:00");
   const [note, setNote] = useState("");
   const [menuItems, setMenuItems] = useState<string[]>([]);
+  const [basePrice, setBasePrice] = useState(0);
 
   async function submit() {
     if (!name.trim()) return;
 
     try {
-      await createMealPlanMutation.mutateAsync({ name, time, note, menuItems });
+      await createMealPlanMutation.mutateAsync({ name, time, note, menuItems, basePrice });
       router.push(ROUTES.VENDOR.MEAL_PLANS);
     } catch {
       // error state is surfaced via createMealPlanMutation.error below
@@ -42,6 +43,8 @@ export function useAddMealPlanForm() {
     setNote,
     menuItems,
     setMenuItems,
+    basePrice,
+    setBasePrice,
     isSubmitting: createMealPlanMutation.isPending,
     error,
     submit,

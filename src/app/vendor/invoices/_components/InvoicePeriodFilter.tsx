@@ -13,6 +13,12 @@ import {
   type InvoicePeriod,
 } from "../_hooks/useInvoiceFilters";
 
+function labelForPeriod(period: InvoicePeriod): string {
+  if (period === "Custom") return "Custom Range";
+  if (period === "All") return "All Invoices";
+  return period;
+}
+
 type InvoicePeriodFilterProps = {
   value: InvoicePeriod;
   onChange: (value: InvoicePeriod) => void;
@@ -25,13 +31,13 @@ export function InvoicePeriodFilter({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="label-md flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-1.5 text-on-surface">
-        {value}
+        {labelForPeriod(value)}
         <ChevronDown className="size-4 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {INVOICE_PERIODS.map((period) => (
           <DropdownMenuItem key={period} onClick={() => onChange(period)}>
-            {period === "Custom" ? "Custom Range" : period}
+            {labelForPeriod(period)}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

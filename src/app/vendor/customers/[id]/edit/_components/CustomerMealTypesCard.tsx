@@ -1,9 +1,5 @@
-import Link from "next/link";
-import { Plus } from "lucide-react";
-
 import { DatePicker } from "@/components/common/DatePicker";
 import { MealTypePricingEditor } from "@/components/common/MealTypePricingEditor";
-import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -12,8 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { getCustomerMonthlyTotal } from "@/lib/customer-pricing";
-import { ROUTES } from "@/lib/routes";
+import { getCustomerPricingTotal, getCustomerPricingUnit } from "@/lib/customer-pricing";
 import type { CustomerMealTypeSelection } from "@/types/customer";
 import type { MealType } from "@/types/delivery";
 import type { PricingMethod } from "@/types/subscription";
@@ -23,7 +18,6 @@ function formatCurrency(amount: number) {
 }
 
 type CustomerMealTypesCardProps = {
-  customerId: string;
   mealTypes: CustomerMealTypeSelection[];
   onMealTypesChange: (mealTypes: CustomerMealTypeSelection[]) => void;
   pricingMethod: PricingMethod;
@@ -36,7 +30,6 @@ type CustomerMealTypesCardProps = {
 };
 
 export function CustomerMealTypesCard({
-  customerId,
   mealTypes,
   onMealTypesChange,
   pricingMethod,
@@ -47,11 +40,12 @@ export function CustomerMealTypesCard({
   onMealStartDateChange,
   suggestedPrices,
 }: CustomerMealTypesCardProps) {
-  const total = getCustomerMonthlyTotal({
+  const total = getCustomerPricingTotal({
     mealTypes,
     pricingMethod,
     combinedMonthlyPrice,
   });
+  const unit = getCustomerPricingUnit(pricingMethod);
 
   return (
     <Card>
@@ -59,7 +53,7 @@ export function CustomerMealTypesCard({
         <CardTitle>Meal Plan</CardTitle>
         <CardAction>
           <span className="headline-sm text-on-surface">
-            {formatCurrency(total)}/mo
+            {formatCurrency(total)}/{unit}
           </span>
         </CardAction>
       </CardHeader>
@@ -78,14 +72,6 @@ export function CustomerMealTypesCard({
           onCombinedMonthlyPriceChange={onCombinedMonthlyPriceChange}
           suggestedPrices={suggestedPrices}
         />
-
-        <Link
-          href={`${ROUTES.VENDOR.EXTRA_MEAL_ADD}?customerId=${customerId}`}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          <Plus className="size-4" />
-          Add Extra Meal
-        </Link>
       </CardContent>
     </Card>
   );

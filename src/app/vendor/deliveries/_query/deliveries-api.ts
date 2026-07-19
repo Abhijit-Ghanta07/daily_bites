@@ -1,10 +1,13 @@
 import { authApi, unwrap } from "@/services/interceptor";
+import type { Customer } from "@/types/customer";
 import type { Delivery, DeliveryStatus, MealType } from "@/types/delivery";
 import type { ExtraMeal } from "@/types/extra-meal";
+import type { MealPlan } from "@/types/meal-plan";
 
 export type UpdateDeliveryLogInput = {
   status: DeliveryStatus;
   notes?: string;
+  rejectionNote?: string;
 };
 
 // The backend nests the customer relation rather than denormalizing
@@ -65,3 +68,26 @@ export const getExtraMeals = async (date: string) => {
     customerAddress: meal.customer.address,
   }));
 };
+
+export type AddExtraMealInput = {
+  customerId: number;
+  mealType: MealType;
+  date: string;
+  price: number;
+};
+
+export const createExtraMeal = async (input: AddExtraMealInput): Promise<ExtraMeal> => {
+  const raw = await unwrap<RawExtraMeal>(authApi.post("/extra-meals", input));
+  return {
+    ...raw,
+    customerName: raw.customer.name,
+    customerPhone: raw.customer.phone,
+    customerEmail: raw.customer.email,
+    customerAddress: raw.customer.address,
+  };
+};
+
+// Feeds the inline "Add Extra Meal" dialog's customer picker + per-meal-type
+// price suggestion — same shape as the standalone add-extra-meal page.
+export const getCustomers = () => unwrap<Customer[]>(authApi.get("/customers"));
+export const getMealPlans = () => unwrap<MealPlan[]>(authApi.get("/meal-plans"));

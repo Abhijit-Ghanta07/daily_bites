@@ -68,7 +68,7 @@ export function useAddCustomerForm() {
     for (const type of ALL_MEAL_TYPES) {
       const plan = mealPlans.find((item) => item.mealType === type);
       if (!plan) continue;
-      selections.push({ type, active: false, monthlyPrice: plan.basePrice ?? 0 });
+      selections.push({ type, active: false, pricePerMeal: plan.basePrice ?? 0 });
     }
 
     setMealTypes(selections);

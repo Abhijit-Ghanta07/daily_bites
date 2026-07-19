@@ -41,7 +41,9 @@ export type CustomerProfileFormValues = {
 export type CustomerMealTypeSelection = {
   type: MealType;
   active: boolean;
-  monthlyPrice: number;
+  // Always a per-meal rate — the backend bills PER_MEAL subscriptions as
+  // unitPrice × actual delivered count, never as a flat monthly amount.
+  pricePerMeal: number;
 };
 
 export type CustomerSubscriptionFormValues = {

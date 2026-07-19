@@ -26,7 +26,7 @@ function toSubscriptionFormValues(subscription: Subscription): CustomerSubscript
     mealTypes: subscription.meals.map((meal) => ({
       type: meal.mealType,
       active: true,
-      monthlyPrice: meal.price ?? meal.mealPlan.basePrice ?? 0,
+      pricePerMeal: meal.price ?? meal.mealPlan.basePrice ?? 0,
     })),
     pricingMethod: subscription.pricingMethod,
     combinedMonthlyPrice: subscription.monthlyRate ?? 0,
@@ -36,6 +36,10 @@ function toSubscriptionFormValues(subscription: Subscription): CustomerSubscript
 type Subscriber = {
   customer: Customer;
   contribution: number;
+  // MONTHLY contribution is a genuine share of a flat monthly rate; PER_MEAL
+  // contribution is just that one meal's per-serving price — different
+  // units, so the row needs to know which one it's showing.
+  pricingMethod: Subscription["pricingMethod"];
 };
 
 type MealTypeSubscriberListProps = {
@@ -63,6 +67,7 @@ export function MealTypeSubscriberList({ plan }: MealTypeSubscriberListProps) {
           .map((subscription) => ({
             customer: subscription.customer,
             contribution: getMealContribution(toSubscriptionFormValues(subscription), mealType),
+            pricingMethod: subscription.pricingMethod,
           }));
 
   // Custom plans (mealType === null) have no subscribers/revenue at all —
@@ -98,7 +103,7 @@ export function MealTypeSubscriberList({ plan }: MealTypeSubscriberListProps) {
         </p>
       ) : (
         <div className="rounded-lg border border-border bg-card">
-          {subscribers.map(({ customer, contribution }, index) => (
+          {subscribers.map(({ customer, contribution, pricingMethod }, index) => (
             <Link
               key={customer.id}
               href={ROUTES.VENDOR.CUSTOMER_DETAILS(String(customer.id))}
@@ -113,7 +118,7 @@ export function MealTypeSubscriberList({ plan }: MealTypeSubscriberListProps) {
               <div className="min-w-0 flex-1">
                 <p className="body-md text-on-surface">{customer.name}</p>
                 <p className="body-sm truncate text-on-surface-variant">
-                  {formatCurrency(contribution)}/mo
+                  {formatCurrency(contribution)}/{pricingMethod === "MONTHLY" ? "mo" : "meal"}
                 </p>
               </div>
               <span

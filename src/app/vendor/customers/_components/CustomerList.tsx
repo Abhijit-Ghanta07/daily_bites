@@ -18,6 +18,14 @@ function formatCurrency(amount: number) {
   return `₹${amount.toLocaleString("en-IN")}`;
 }
 
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 type CustomerListProps = {
   customers: Customer[];
 };
@@ -34,10 +42,18 @@ export function CustomerList({ customers }: CustomerListProps) {
   return (
     <div className="rounded-lg border border-border bg-card">
       {customers.map((customer, index) => {
-        // The list endpoint returns bare Customer records (no subscription
-        // relation) — one primary contact field, not all of them joined, so
-        // a long address never crowds out the phone/email on this row.
-        const contact = customer.phone ?? customer.email ?? customer.address;
+        // WhatsApp only gets its own segment when it differs from phone —
+        // otherwise it's the same number twice.
+        const contact = [
+          customer.phone,
+          customer.whatsappNumber && customer.whatsappNumber !== customer.phone
+            ? `WA: ${customer.whatsappNumber}`
+            : null,
+          customer.email,
+          customer.address,
+        ]
+          .filter((field): field is string => Boolean(field))
+          .join(" · ");
 
         return (
           <Link
@@ -66,23 +82,34 @@ export function CustomerList({ customers }: CustomerListProps) {
               </div>
 
               <p className="body-sm truncate text-on-surface-variant">
-                {contact ?? "No contact info"}
+                {contact || "No contact info"}
               </p>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={cn(
-                    "label-sm rounded-full px-2 py-0.5",
-                    DIET_PREFERENCE_STYLES[customer.dietPreference]
-                  )}
-                >
-                  {DIET_PREFERENCE_LABELS[customer.dietPreference]}
-                </span>
-                {customer.advanceAmount != null && customer.advanceAmount > 0 && (
-                  <span className="label-sm text-on-surface-variant">
-                    Advance: {formatCurrency(customer.advanceAmount)}
+              {customer.note && (
+                <p className="body-sm truncate text-on-surface-variant italic">
+                  Note: {customer.note}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={cn(
+                      "label-sm rounded-full px-2 py-0.5",
+                      DIET_PREFERENCE_STYLES[customer.dietPreference]
+                    )}
+                  >
+                    {DIET_PREFERENCE_LABELS[customer.dietPreference]}
                   </span>
-                )}
+                  {customer.advanceAmount != null && customer.advanceAmount > 0 && (
+                    <span className="label-sm text-on-surface-variant">
+                      Advance: {formatCurrency(customer.advanceAmount)}
+                    </span>
+                  )}
+                </div>
+                <span className="label-sm shrink-0 text-on-surface-variant">
+                  Since {formatDate(customer.createdAt)}
+                </span>
               </div>
             </div>
 

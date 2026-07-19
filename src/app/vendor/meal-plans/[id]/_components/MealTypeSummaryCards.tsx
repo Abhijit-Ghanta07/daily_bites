@@ -23,7 +23,7 @@ function toSubscriptionFormValues(subscription: Subscription): CustomerSubscript
     mealTypes: subscription.meals.map((meal) => ({
       type: meal.mealType,
       active: true,
-      monthlyPrice: meal.price ?? meal.mealPlan.basePrice ?? 0,
+      pricePerMeal: meal.price ?? meal.mealPlan.basePrice ?? 0,
     })),
     pricingMethod: subscription.pricingMethod,
     combinedMonthlyPrice: subscription.monthlyRate ?? 0,
@@ -47,7 +47,10 @@ export function MealTypeSummaryCards({ plan }: MealTypeSummaryCardsProps) {
 
   const relevant = subscriptions ?? [];
 
-  const monthlyRevenue = relevant.reduce(
+  // Mixes genuinely-monthly amounts (MONTHLY subscribers' attributed share)
+  // with per-meal prices (PER_MEAL subscribers) — an approximate revenue
+  // figure, not a guaranteed monthly total, so the card avoids claiming "/mo".
+  const revenue = relevant.reduce(
     (sum, subscription) =>
       sum + getMealContribution(toSubscriptionFormValues(subscription), mealType),
     0
@@ -71,12 +74,12 @@ export function MealTypeSummaryCards({ plan }: MealTypeSummaryCardsProps) {
       <Card className="border-secondary-container bg-secondary-container/25">
         <CardHeader>
           <CardTitle className="label-md text-on-secondary-container">
-            Monthly Revenue
+            Revenue
           </CardTitle>
         </CardHeader>
         <CardContent>
           <span className="headline-sm text-on-surface">
-            {formatCurrency(monthlyRevenue)}
+            {formatCurrency(revenue)}
           </span>
         </CardContent>
       </Card>

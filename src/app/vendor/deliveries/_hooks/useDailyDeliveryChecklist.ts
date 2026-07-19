@@ -31,10 +31,11 @@ export function useDailyDeliveryChecklist(filters: GetChecklistFilters = {}) {
   // success — the mutation invalidates the checklist cache, which refetches.
   async function updateStatus(
     deliveryId: number,
-    status: DeliveryStatus
+    status: DeliveryStatus,
+    rejectionNote?: string
   ): Promise<string | null> {
     try {
-      await updateDeliveryLogMutation.mutateAsync({ id: deliveryId, input: { status } });
+      await updateDeliveryLogMutation.mutateAsync({ id: deliveryId, input: { status, rejectionNote } });
       return null;
     } catch (err) {
       return err instanceof ApiError ? err.message : "Failed to update delivery status.";

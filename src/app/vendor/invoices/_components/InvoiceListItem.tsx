@@ -3,20 +3,20 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/interceptor";
-import type { Invoice } from "@/types/invoice";
-import { getInvoiceDueDate, isInvoiceOverdue } from "@/types/invoice";
+import type { Invoice, InvoiceStatus } from "@/types/invoice";
+import { formatInvoiceStatus, getInvoiceDueDate } from "@/types/invoice";
 import { useUpdateInvoiceStatusMutation } from "../_query/invoices-query";
 
-type DisplayStatus = "Paid" | "Unpaid" | "Overdue";
-
-const STATUS_STYLES: Record<DisplayStatus, string> = {
-  Paid: "bg-success-container text-on-success-container",
-  Unpaid: "bg-muted text-on-surface-variant",
-  Overdue: "bg-error-container text-on-error-container",
+const STATUS_STYLES: Record<InvoiceStatus, string> = {
+  GENERATED: "bg-primary-container/15 text-primary",
+  UNPAID: "bg-muted text-on-surface-variant",
+  OVERDUE: "bg-error-container text-on-error-container",
+  PAID: "bg-success-container text-on-success-container",
 };
 
 function formatCurrency(amount: number) {
@@ -38,12 +38,6 @@ type InvoiceListItemProps = {
 export function InvoiceListItem({ invoice }: InvoiceListItemProps) {
   const updateStatusMutation = useUpdateInvoiceStatusMutation();
   const [error, setError] = useState<string | null>(null);
-
-  const displayStatus: DisplayStatus = isInvoiceOverdue(invoice)
-    ? "Overdue"
-    : invoice.status === "PAID"
-      ? "Paid"
-      : "Unpaid";
 
   const contactLine = [invoice.customerPhone, invoice.customerEmail, invoice.customerAddress]
     .filter((field): field is string => Boolean(field))
@@ -76,6 +70,12 @@ export function InvoiceListItem({ invoice }: InvoiceListItemProps) {
               {invoice.invoiceNumber}
             </Link>
             {" "}• Due {formatDate(getInvoiceDueDate(invoice))}
+            {invoice.isManual && (
+              <>
+                {" "}
+                <Badge variant="outline">Manual</Badge>
+              </>
+            )}
           </p>
           {contactLine && (
             <p className="body-sm truncate text-on-surface-variant">{contactLine}</p>
@@ -88,24 +88,16 @@ export function InvoiceListItem({ invoice }: InvoiceListItemProps) {
           <span
             className={cn(
               "label-sm rounded-full px-2.5 py-1",
-              STATUS_STYLES[displayStatus]
+              STATUS_STYLES[invoice.status]
             )}
           >
-            {displayStatus}
+            {formatInvoiceStatus(invoice.status)}
           </span>
         </div>
       </div>
 
       <div className="flex justify-end gap-2">
-        {invoice.status === "UNPAID" ? (
-          <Button
-            size="sm"
-            loading={updateStatusMutation.isPending}
-            onClick={() => handleStatusChange("PAID")}
-          >
-            Mark Paid
-          </Button>
-        ) : (
+        {invoice.status === "PAID" ? (
           <Button
             size="sm"
             variant="outline"
@@ -113,6 +105,14 @@ export function InvoiceListItem({ invoice }: InvoiceListItemProps) {
             onClick={() => handleStatusChange("UNPAID")}
           >
             Mark Unpaid
+          </Button>
+        ) : (
+          <Button
+            size="sm"
+            loading={updateStatusMutation.isPending}
+            onClick={() => handleStatusChange("PAID")}
+          >
+            Mark Paid
           </Button>
         )}
       </div>

@@ -4,8 +4,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib/query-keys";
 import {
+  createExtraMeal,
   getChecklistForDate,
+  getCustomers,
   getExtraMeals,
+  getMealPlans,
   updateDeliveryLog,
   type GetChecklistFilters,
   type UpdateDeliveryLogInput,
@@ -34,6 +37,25 @@ export function useUpdateDeliveryLogMutation() {
     onSuccess: () => {
       // Prefix-invalidates both the daily checklist and the history range.
       queryClient.invalidateQueries({ queryKey: ["delivery-logs"] });
+    },
+  });
+}
+
+export function useCustomersQuery() {
+  return useQuery({ queryKey: queryKeys.customers(), queryFn: () => getCustomers() });
+}
+
+export function useMealPlansQuery() {
+  return useQuery({ queryKey: queryKeys.mealPlans(), queryFn: () => getMealPlans() });
+}
+
+export function useCreateExtraMealMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createExtraMeal,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["extra-meals"] });
     },
   });
 }

@@ -109,7 +109,7 @@ export async function updateCustomerWithSubscription({
   const activeMeals = subscription.mealTypes.filter((meal) => meal.active);
   const meals = activeMeals.map((meal) => ({
     mealType: meal.type,
-    price: meal.monthlyPrice,
+    price: meal.pricePerMeal,
   }));
   const monthlyRate =
     subscription.pricingMethod === "MONTHLY"

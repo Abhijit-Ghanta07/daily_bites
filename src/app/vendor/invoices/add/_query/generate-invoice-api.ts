@@ -3,8 +3,11 @@ import type { Customer } from "@/types/customer";
 import type { Invoice } from "@/types/invoice";
 
 export type CustomInvoiceItemInput = {
-  description: string;
-  amount: number;
+  date: string;
+  mealType: string;
+  quantity?: number;
+  price: number;
+  notes?: string;
 };
 
 export type GenerateInvoiceInput = {
