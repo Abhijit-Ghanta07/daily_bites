@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/lib/routes";
 import { ApiError } from "@/services/interceptor";
 import { EditCustomerForm } from "./_components/EditCustomerForm";
@@ -17,7 +20,12 @@ export default function EditCustomerPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-5 p-4">
-        <p className="body-sm text-on-surface-variant">Loading customer…</p>
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-8 rounded-md" />
+          <Skeleton className="h-6 w-32" />
+        </div>
+        <Skeleton className="h-72 w-full rounded-lg" />
+        <Skeleton className="h-40 w-full rounded-lg" />
       </div>
     );
   }
@@ -49,7 +57,16 @@ export default function EditCustomerPage() {
 
   return (
     <div className="flex flex-col gap-5 p-4">
-      <h1 className="headline-lg-mobile text-on-surface">Edit Customer</h1>
+      <div className="flex items-center gap-3">
+        <Link
+          href={ROUTES.VENDOR.CUSTOMER_DETAILS(String(customer.id))}
+          aria-label="Back to customer details"
+          className={buttonVariants({ variant: "ghost", size: "icon" })}
+        >
+          <ArrowLeft className="size-4" />
+        </Link>
+        <h1 className="headline-lg-mobile text-on-surface">Edit Customer</h1>
+      </div>
 
       <EditCustomerForm customer={customer} />
     </div>

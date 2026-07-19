@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import type { Invoice } from "@/types/invoice";
@@ -49,7 +50,17 @@ export function PendingInvoicesCard({ invoices, loading }: PendingInvoicesCardPr
       </CardHeader>
       <CardContent>
         {loading ? (
-          <p className="body-sm text-on-surface-variant">Loading…</p>
+          <div className="flex flex-col gap-1">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div key={index} className="flex items-center justify-between gap-3 px-2 py-2.5">
+                <div className="flex flex-col gap-1.5">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-3 w-32" />
+                </div>
+                <Skeleton className="h-5 w-16 rounded-full" />
+              </div>
+            ))}
+          </div>
         ) : sorted.length === 0 ? (
           <p className="body-sm text-on-surface-variant">All invoices are paid up.</p>
         ) : (

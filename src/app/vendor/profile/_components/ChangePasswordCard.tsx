@@ -72,7 +72,7 @@ export function ChangePasswordCard() {
             )}
           </div>
 
-          <Button type="submit" className="h-11 w-full" disabled={isSubmitting}>
+          <Button type="submit" className="h-11 w-full" loading={isSubmitting}>
             Update Password
           </Button>
 

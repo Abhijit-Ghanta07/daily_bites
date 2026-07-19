@@ -141,8 +141,8 @@ export function AddUserForm() {
       </Card>
 
       <div className="flex flex-col gap-2">
-        <Button className="h-11 w-full" disabled={!canSubmit} onClick={submit}>
-          {isSubmitting ? "Creating…" : "Create Account"}
+        <Button className="h-11 w-full" disabled={!canSubmit} loading={isSubmitting} onClick={submit}>
+          Create Account
         </Button>
         {error && <p className="body-sm text-destructive">{error}</p>}
       </div>

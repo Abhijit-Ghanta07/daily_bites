@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { MealTypeFilterDropdown } from "@/components/common/MealTypeFilterDropdown";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Skeleton } from "@/components/ui/skeleton";
 import { filterDeliveriesByMealType, filterDeliveriesByStatus } from "@/lib/delivery-stats";
 import { cn } from "@/lib/utils";
 import { formatMealType } from "@/types/delivery";
@@ -45,33 +46,38 @@ export default function DeliveriesPage() {
     return sortDirection === "DESC" ? [...filtered].reverse() : filtered;
   }, [allDeliveries, mealTypeFilter, statusFilter, sortDirection]);
 
-  const { selectedIds, selectedCount, allSelected, toggle, toggleAll, clear } =
-    useDeliverySelection(visibleDeliveries);
+  const {
+    selectedIds,
+    selectedCount,
+    allSelected,
+    toggle,
+    toggleAll,
+    clear,
+    bulkActionGroups,
+    cancellableIds,
+  } = useDeliverySelection(visibleDeliveries);
 
   const statsTitle =
     mealTypeFilter === "ALL" ? "Today's Summary" : `${formatMealType(mealTypeFilter)} Summary`;
 
-  async function handleBulkApply(status: DeliveryStatus) {
+  async function handleBulkApply(status: DeliveryStatus, ids: number[]) {
     setBulkPending(true);
     setBulkError(null);
-    const message = await bulkUpdateStatus([...selectedIds], status);
+    const message = await bulkUpdateStatus(ids, status);
     setBulkPending(false);
     if (message) setBulkError(message);
     else clear();
   }
 
   return (
-    <div className="flex h-full flex-col p-4">
-      {/* Header, stats and search/sort/filter stay pinned; only the list below scrolls. */}
-      <div className="flex flex-col gap-5 pb-5">
+    <div className="flex flex-col p-4">
+      {/* Header, stats and search/sort/filter stay pinned to the top of the
+          scroll area; only the list scrolls underneath. */}
+      <div className="sticky top-0 z-10 flex flex-col gap-5 bg-background pb-5">
         <div className="flex items-start justify-between gap-3">
           <DailyDeliveryHeader />
           <MealTypeFilterDropdown value={mealTypeFilter} onChange={setMealTypeFilter} />
         </div>
-
-        {loading && (
-          <p className="body-sm text-on-surface-variant">Loading deliveries...</p>
-        )}
 
         {error && (
           <p className="body-sm text-destructive">
@@ -94,8 +100,25 @@ export default function DeliveriesPage() {
         )}
       </div>
 
+      {loading && (
+        <div className="flex flex-col gap-3 p-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className="flex flex-col gap-2 rounded-lg border border-border p-3">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-5 w-20 rounded-full" />
+              </div>
+              <Skeleton className="h-3 w-24" />
+              <div className="flex justify-end gap-2 pt-1">
+                <Skeleton className="h-7 w-24 rounded-lg" />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {!loading && !error && (
-        <div className={cn("min-h-0 flex-1 overflow-y-auto pb-4", selectedCount > 0 && "pb-24")}>
+        <div className={cn("pb-4", selectedCount > 0 && "pb-24")}>
           <div className="flex flex-col gap-5">
             {visibleDeliveries.length > 0 && (
               <div className="flex flex-col gap-2">
@@ -136,6 +159,8 @@ export default function DeliveriesPage() {
       {selectedCount > 0 && (
         <DeliveryBulkActionBar
           selectedCount={selectedCount}
+          groups={bulkActionGroups}
+          cancellableIds={cancellableIds}
           onApply={handleBulkApply}
           onClear={clear}
           isPending={bulkPending}

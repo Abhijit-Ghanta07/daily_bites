@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/lib/routes";
 import { ApiError } from "@/services/interceptor";
 import { InvoiceBillingInfoCard } from "./_components/InvoiceBillingInfoCard";
@@ -20,7 +21,12 @@ export default function InvoiceDetailsPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-5 p-4">
-        <p className="body-sm text-on-surface-variant">Loading invoice…</p>
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-8 rounded-md" />
+          <Skeleton className="h-6 w-32" />
+        </div>
+        <Skeleton className="h-28 w-full rounded-lg" />
+        <Skeleton className="h-56 w-full rounded-lg" />
       </div>
     );
   }

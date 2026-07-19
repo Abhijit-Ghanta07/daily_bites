@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useRole } from "@/hooks/useRole";
 import { getCommonRoutesForRole } from "@/lib/auth/roles";
 import { ROUTES } from "@/lib/routes";
@@ -39,9 +40,17 @@ export function UpcomingDeliveriesCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {loading ? (
-          <p className="body-sm text-on-surface-variant">
-            Loading deliveries…
-          </p>
+          <div className="flex flex-col gap-3">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div key={index} className="flex items-center justify-between pb-3">
+                <div className="flex flex-col gap-1.5">
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-3 w-16" />
+                </div>
+                <Skeleton className="h-5 w-20 rounded-full" />
+              </div>
+            ))}
+          </div>
         ) : deliveries.length === 0 ? (
           <p className="body-sm text-on-surface-variant">
             No deliveries in progress right now.

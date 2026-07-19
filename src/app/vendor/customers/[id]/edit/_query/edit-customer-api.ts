@@ -4,6 +4,7 @@ import type {
   CustomerProfileFormValues,
   CustomerStatus,
   CustomerSubscriptionFormValues,
+  DietPreference,
 } from "@/types/customer";
 import type { MealType } from "@/types/delivery";
 import type { MealPlan } from "@/types/meal-plan";
@@ -15,6 +16,9 @@ export type UpdateCustomerInput = {
   whatsappNumber?: string;
   email?: string;
   address?: string;
+  note?: string;
+  dietPreference?: DietPreference;
+  advanceAmount?: number;
   status?: CustomerStatus;
 };
 
@@ -28,6 +32,7 @@ export type UpdateSubscriptionInput = {
   pricingMethod?: PricingMethod;
   monthlyRate?: number;
   status?: SubscriptionStatus;
+  startDate?: string;
 };
 
 export const getCustomer = (id: number) => unwrap<Customer>(authApi.get(`/customers/${id}`));
@@ -58,6 +63,7 @@ const createSubscriptionRequest = (input: {
   meals: SubscriptionMealInput[];
   pricingMethod: PricingMethod;
   monthlyRate?: number;
+  startDate?: string;
 }) => unwrap<Subscription>(authApi.post("/subscriptions", input));
 
 export type UpdateCustomerWithSubscriptionInput = {
@@ -65,6 +71,9 @@ export type UpdateCustomerWithSubscriptionInput = {
   profile: CustomerProfileFormValues;
   status: CustomerStatus;
   subscription: CustomerSubscriptionFormValues;
+  // Kept separate from `subscription` since that type is also reused by
+  // pure pricing-calculation helpers that have no notion of a start date.
+  mealStartDate: string;
   // null when the customer has no existing subscription yet.
   subscriptionId: number | null;
 };
@@ -82,12 +91,18 @@ export async function updateCustomerWithSubscription({
   profile,
   status,
   subscription,
+  mealStartDate,
   subscriptionId,
 }: UpdateCustomerWithSubscriptionInput) {
   await updateCustomerRequest(id, {
     name: profile.name,
     phone: profile.phone.trim() || undefined,
+    whatsappNumber: profile.whatsappNumber.trim() || undefined,
+    email: profile.email.trim() || undefined,
     address: profile.address.trim() || undefined,
+    note: profile.note.trim() || undefined,
+    dietPreference: profile.dietPreference,
+    advanceAmount: profile.advanceAmount.trim() ? Number(profile.advanceAmount) : undefined,
     status,
   });
 
@@ -106,6 +121,7 @@ export async function updateCustomerWithSubscription({
       meals,
       pricingMethod: subscription.pricingMethod,
       monthlyRate,
+      startDate: mealStartDate,
     });
   } else if (activeMeals.length > 0) {
     await createSubscriptionRequest({
@@ -113,6 +129,7 @@ export async function updateCustomerWithSubscription({
       meals,
       pricingMethod: subscription.pricingMethod,
       monthlyRate,
+      startDate: mealStartDate,
     });
   }
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useRole } from "@/hooks/useRole";
 import { ROUTES } from "@/lib/routes";
 import { ApiError } from "@/services/interceptor";
@@ -38,7 +39,13 @@ export default function CustomerDetailsPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-5 p-4">
-        <p className="body-sm text-on-surface-variant">Loading customer…</p>
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-8 rounded-md" />
+          <Skeleton className="h-6 w-40" />
+        </div>
+        <Skeleton className="h-32 w-full rounded-lg" />
+        <Skeleton className="h-24 w-full rounded-lg" />
+        <Skeleton className="h-40 w-full rounded-lg" />
       </div>
     );
   }

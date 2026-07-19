@@ -1,16 +1,15 @@
-import { CheckCircle2, X, XCircle } from "lucide-react";
+import { X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { formatDeliveryStatus } from "@/types/delivery";
 import type { DeliveryStatus } from "@/types/delivery";
+import type { BulkActionGroup } from "../_hooks/useDeliverySelection";
 
-// A selection can mix current statuses, so rather than only offering the
-// intersection of each row's valid next status (which is often empty), the
-// two most common bulk outcomes are always offered and the backend rejects
-// whichever rows a given status isn't a legal transition for; failures are
-// reported back as a count.
 type DeliveryBulkActionBarProps = {
   selectedCount: number;
-  onApply: (status: DeliveryStatus) => void;
+  groups: BulkActionGroup[];
+  cancellableIds: number[];
+  onApply: (status: DeliveryStatus, ids: number[]) => void;
   onClear: () => void;
   isPending?: boolean;
 };
@@ -19,33 +18,44 @@ type DeliveryBulkActionBarProps = {
 // inline in the list, so it stays reachable while scrolling a long list.
 export function DeliveryBulkActionBar({
   selectedCount,
+  groups,
+  cancellableIds,
   onApply,
   onClear,
   isPending,
 }: DeliveryBulkActionBarProps) {
   return (
     <div className="fixed inset-x-4 bottom-20 z-40 md:inset-x-auto md:right-6 md:bottom-6">
-      <div className="mx-auto flex max-w-md items-center gap-2 rounded-2xl border border-border bg-card p-2 pl-4 shadow-lg">
+      <div className="mx-auto flex max-w-md flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-2 pl-4 shadow-lg">
         <span className="label-md shrink-0 text-on-surface">{selectedCount} selected</span>
 
-        <div className="flex flex-1 items-center justify-end gap-2">
-          <Button
-            size="sm"
-            disabled={isPending}
-            onClick={() => onApply("DELIVERED")}
-          >
-            <CheckCircle2 className="size-3.5" />
-            Mark Delivered
-          </Button>
-          <Button
-            size="sm"
-            variant="destructive"
-            disabled={isPending}
-            onClick={() => onApply("CANCELLED")}
-          >
-            <XCircle className="size-3.5" />
-            Cancel
-          </Button>
+        <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
+          {groups.length === 0 && cancellableIds.length === 0 ? (
+            <span className="label-sm text-on-surface-variant">No action available</span>
+          ) : (
+            <>
+              {groups.map((group) => (
+                <Button
+                  key={group.status}
+                  size="sm"
+                  loading={isPending}
+                  onClick={() => onApply(group.status, group.ids)}
+                >
+                  Mark {formatDeliveryStatus(group.status)} ({group.ids.length})
+                </Button>
+              ))}
+              {cancellableIds.length > 0 && (
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  loading={isPending}
+                  onClick={() => onApply("CANCELLED", cancellableIds)}
+                >
+                  Cancel ({cancellableIds.length})
+                </Button>
+              )}
+            </>
+          )}
           <Button size="icon-sm" variant="ghost" aria-label="Clear selection" onClick={onClear}>
             <X className="size-4" />
           </Button>

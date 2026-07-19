@@ -6,6 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { computeMealSummary } from "@/lib/delivery-stats";
 import type { Delivery } from "@/types/delivery";
 
@@ -24,7 +25,14 @@ export function MealSummaryCard({ deliveries, loading }: MealSummaryCardProps) {
       </CardHeader>
       <CardContent>
         {loading ? (
-          <p className="body-sm text-on-surface-variant">Loading meals…</p>
+          <div className="grid grid-cols-4 gap-2">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="flex flex-col items-center gap-1.5">
+                <Skeleton className="h-6 w-8" />
+                <Skeleton className="h-3 w-12" />
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="grid grid-cols-4 gap-2 text-center">
             {items.map((item) => (
