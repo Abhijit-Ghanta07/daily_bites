@@ -9,4 +9,6 @@ export type MealPlan = {
   menuItems: string[];
   basePrice: number | null;
   isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
 };

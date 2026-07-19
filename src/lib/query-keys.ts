@@ -37,8 +37,11 @@ export const queryKeys = {
     filters && Object.values(filters).some((value) => value !== undefined)
       ? (["delivery-logs", "history", from, to, filters] as const)
       : (["delivery-logs", "history", from, to] as const),
+  deliveryDetail: (id: number) => ["delivery-logs", "detail", id] as const,
 
   extraMeals: (date: string) => ["extra-meals", date] as const,
+  extraMealsForCustomer: (customerId: number, date: string) =>
+    ["extra-meals", "customer", customerId, date] as const,
 
   invoices: (filters?: { status?: InvoiceStatus; from?: string; to?: string; search?: string; sortBy?: string }) =>
     filters && Object.values(filters).some((value) => value !== undefined)

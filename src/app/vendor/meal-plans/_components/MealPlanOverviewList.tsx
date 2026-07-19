@@ -16,7 +16,7 @@ function toSubscriptionFormValues(subscription: Subscription): CustomerSubscript
     mealTypes: subscription.meals.map((meal) => ({
       type: meal.mealType,
       active: true,
-      monthlyPrice: meal.price ?? meal.mealPlan.basePrice ?? 0,
+      pricePerMeal: meal.price ?? meal.mealPlan.basePrice ?? 0,
     })),
     pricingMethod: subscription.pricingMethod,
     combinedMonthlyPrice: subscription.monthlyRate ?? 0,
@@ -25,7 +25,10 @@ function toSubscriptionFormValues(subscription: Subscription): CustomerSubscript
 
 export type MealPlanStats = {
   subscriberCount: number;
-  monthlyRevenue: number;
+  // Mixes genuinely-monthly amounts (MONTHLY subscribers) with per-meal
+  // prices (PER_MEAL subscribers) — an approximate figure, not a guaranteed
+  // monthly total.
+  revenue: number;
 };
 
 type MealPlanOverviewListProps = {
@@ -44,13 +47,13 @@ export function MealPlanOverviewList({ mealPlans }: MealPlanOverviewListProps) {
       subscription.meals.some((meal) => meal.mealType === mealType)
     );
 
-    const monthlyRevenue = relevant.reduce(
+    const revenue = relevant.reduce(
       (sum, subscription) =>
         sum + getMealContribution(toSubscriptionFormValues(subscription), mealType),
       0
     );
 
-    return { subscriberCount: relevant.length, monthlyRevenue };
+    return { subscriberCount: relevant.length, revenue };
   }
 
   if (mealPlans.length === 0) {

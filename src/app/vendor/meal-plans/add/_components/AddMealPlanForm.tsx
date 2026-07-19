@@ -2,6 +2,8 @@
 
 import { MealPlanFields } from "@/components/common/MealPlanFields";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useAddMealPlanForm } from "../_hooks/useAddMealPlanForm";
 
 export function AddMealPlanForm() {
@@ -14,6 +16,8 @@ export function AddMealPlanForm() {
     setNote,
     menuItems,
     setMenuItems,
+    basePrice,
+    setBasePrice,
     isSubmitting,
     error,
     submit,
@@ -32,9 +36,22 @@ export function AddMealPlanForm() {
         onMenuItemsChange={setMenuItems}
       />
 
+      <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="plan-base-price">Base Price (₹ per meal)</Label>
+          <Input
+            id="plan-base-price"
+            type="number"
+            min={0}
+            value={basePrice}
+            onChange={(event) => setBasePrice(Number(event.target.value))}
+          />
+        </div>
+      </div>
+
       <p className="body-sm text-on-surface-variant">
-        This creates a custom, informational plan. The Breakfast, Lunch, and
-        Dinner plans already exist and are edited from their own detail page.
+        This creates a custom plan. The Breakfast, Lunch, and Dinner plans
+        already exist and are edited from their own detail page.
       </p>
 
       {error && (

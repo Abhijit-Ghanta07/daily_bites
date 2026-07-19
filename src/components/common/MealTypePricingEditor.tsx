@@ -35,14 +35,14 @@ export function MealTypePricingEditor({
       mealTypes.map((meal) => {
         if (meal.type !== type) return meal;
         const nextActive = !meal.active;
-        const nextPrice = nextActive && meal.monthlyPrice === 0 ? (suggestedPrices[meal.type] ?? 0) : meal.monthlyPrice;
-        return { ...meal, active: nextActive, monthlyPrice: nextPrice };
+        const nextPrice = nextActive && meal.pricePerMeal === 0 ? (suggestedPrices[meal.type] ?? 0) : meal.pricePerMeal;
+        return { ...meal, active: nextActive, pricePerMeal: nextPrice };
       })
     );
   }
 
   function updateMealPrice(type: CustomerMealTypeSelection["type"], price: number) {
-    onMealTypesChange(mealTypes.map((meal) => (meal.type === type ? { ...meal, monthlyPrice: price } : meal)));
+    onMealTypesChange(mealTypes.map((meal) => (meal.type === type ? { ...meal, pricePerMeal: price } : meal)));
   }
 
   return (
@@ -98,19 +98,22 @@ export function MealTypePricingEditor({
 
               <div className="flex shrink-0 items-center gap-2">
                 {pricingMethod === "PER_MEAL" && isActive && (
-                  <div className="relative w-28">
+                  <div className="relative w-32">
                     <span className="body-sm pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-on-surface-variant">
                       ₹
                     </span>
                     <Input
                       type="number"
                       min={0}
-                      value={meal.monthlyPrice}
+                      value={meal.pricePerMeal}
                       onChange={(event) =>
                         updateMealPrice(meal.type, Number(event.target.value))
                       }
-                      className="pl-6"
+                      className="pr-12 pl-6"
                     />
+                    <span className="label-sm pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-on-surface-variant">
+                      /meal
+                    </span>
                   </div>
                 )}
                 <Switch

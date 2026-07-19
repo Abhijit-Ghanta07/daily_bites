@@ -79,7 +79,7 @@ export async function createCustomerWithSubscription({
       customerId: customer.id,
       meals: activeMealTypes.map((meal) => ({
         mealType: meal.type,
-        price: meal.monthlyPrice,
+        price: meal.pricePerMeal,
       })),
       pricingMethod: subscription.pricingMethod,
       monthlyRate:

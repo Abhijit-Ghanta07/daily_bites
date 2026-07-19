@@ -5,15 +5,16 @@ import { useMemo, useState } from "react";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useInvoicesQuery } from "../_query/invoices-query";
 
-export type InvoicePeriod = "This Month" | "Last Month" | "Custom";
+export type InvoicePeriod = "All" | "This Month" | "Last Month" | "Custom";
 
 export const INVOICE_PERIODS: InvoicePeriod[] = [
+  "All",
   "This Month",
   "Last Month",
   "Custom",
 ];
 
-export type InvoiceStatusFilter = "ALL" | "UNPAID" | "PAID";
+export type InvoiceStatusFilter = "ALL" | "GENERATED" | "UNPAID" | "OVERDUE" | "PAID";
 
 export type InvoiceSortOption = "DUE_DATE" | "AMOUNT" | "CUSTOMER";
 
@@ -38,10 +39,11 @@ function toDateString(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-// "Custom" has no date-range picker in the UI yet, so it's treated as
-// "no period filter" (fetch everything) rather than a specific range.
+// "All" has no range at all, and "Custom" has no date-range picker in the
+// UI yet — both are treated as "no period filter" (fetch everything)
+// rather than a specific range.
 function getPeriodRange(period: InvoicePeriod): { from?: string; to?: string } {
-  if (period === "Custom") return {};
+  if (period === "Custom" || period === "All") return {};
 
   const now = new Date();
   const monthOffset = period === "Last Month" ? -1 : 0;
@@ -82,8 +84,10 @@ export function useInvoiceFilters() {
 
   const summary = useMemo(() => {
     const invoices = periodInvoices ?? [];
+    // GENERATED, UNPAID and OVERDUE are all still-outstanding balances —
+    // only PAID is excluded.
     const unpaid = invoices
-      .filter((invoice) => invoice.status === "UNPAID")
+      .filter((invoice) => invoice.status !== "PAID")
       .reduce((sum, invoice) => sum + invoice.totalAmount, 0);
     const collected = invoices
       .filter((invoice) => invoice.status === "PAID")

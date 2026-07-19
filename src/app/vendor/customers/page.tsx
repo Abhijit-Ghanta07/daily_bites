@@ -42,12 +42,7 @@ export default function CustomersPage() {
   const overdueCount = useMemo(() => {
     if (!invoices) return 0;
     const overdueCustomerIds = new Set(
-      invoices
-        .filter(
-          (invoice) =>
-            invoice.status === "UNPAID" && new Date(invoice.periodEnd) < new Date()
-        )
-        .map((invoice) => invoice.customerId)
+      invoices.filter((invoice) => invoice.status === "OVERDUE").map((invoice) => invoice.customerId)
     );
     return overdueCustomerIds.size;
   }, [invoices]);

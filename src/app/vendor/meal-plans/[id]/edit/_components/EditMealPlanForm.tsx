@@ -44,29 +44,27 @@ export function EditMealPlanForm({ plan }: EditMealPlanFormProps) {
         onMenuItemsChange={setMenuItems}
       />
 
-      {plan.mealType !== null && (
-        <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="plan-base-price">Base Price (₹/month)</Label>
-            <Input
-              id="plan-base-price"
-              type="number"
-              min={0}
-              value={basePrice}
-              onChange={(event) => setBasePrice(Number(event.target.value))}
-            />
-          </div>
-
-          <div className="flex items-center justify-between">
-            <Label htmlFor="plan-active">Active</Label>
-            <Switch
-              id="plan-active"
-              checked={isActive}
-              onCheckedChange={setIsActive}
-            />
-          </div>
+      <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="plan-base-price">Base Price (₹ per meal)</Label>
+          <Input
+            id="plan-base-price"
+            type="number"
+            min={0}
+            value={basePrice}
+            onChange={(event) => setBasePrice(Number(event.target.value))}
+          />
         </div>
-      )}
+
+        <div className="flex items-center justify-between">
+          <Label htmlFor="plan-active">Active</Label>
+          <Switch
+            id="plan-active"
+            checked={isActive}
+            onCheckedChange={setIsActive}
+          />
+        </div>
+      </div>
 
       {error && (
         <p className="body-sm rounded-lg bg-error-container p-3 text-on-error-container">

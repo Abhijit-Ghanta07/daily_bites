@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { ROUTES } from "@/lib/routes";
-import { ApiError } from "@/services/interceptor";
 import type { MealType } from "@/types/delivery";
 import type { MealPlan } from "@/types/meal-plan";
 import {
@@ -42,7 +41,7 @@ export function useAddExtraMealForm() {
     ? initialMealType
     : "BREAKFAST";
 
-  const { data: customers } = useCustomersQuery();
+  const { data: customers, isLoading: customersLoading } = useCustomersQuery();
   const { data: mealPlans } = useMealPlansQuery();
   const createExtraMealMutation = useCreateExtraMealMutation();
 
@@ -52,7 +51,11 @@ export function useAddExtraMealForm() {
       : null
   );
   const [mealType, setMealType] = useState<MealType>(startingMealType);
+  const [quantity, setQuantity] = useState(1);
   const [price, setPrice] = useState(0);
+  const [notes, setNotes] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const hasAppliedSuggestedPrice = useRef(false);
 
   // Falls back to the first customer once the list loads, if nothing (or an
@@ -76,37 +79,51 @@ export function useAddExtraMealForm() {
     setPrice(findBasePrice(mealPlans, type));
   }
 
+  // ExtraMeal has no quantity column — each unit is its own row, matching
+  // the existing invoicing convention where a row always represents one
+  // meal. A quantity > 1 just fires that many creates.
   async function confirm() {
-    if (!customer) return;
+    if (!customer || quantity < 1) return;
 
-    try {
-      await createExtraMealMutation.mutateAsync({
-        customerId: customer.id,
-        mealType,
-        date: getTodayDate(),
-        price,
-      });
-      router.push(ROUTES.VENDOR.DELIVERIES);
-    } catch {
-      // error state is surfaced via createExtraMealMutation.error below
+    setIsSubmitting(true);
+    setSubmitError(null);
+    const date = getTodayDate();
+    const results = await Promise.allSettled(
+      Array.from({ length: quantity }, () =>
+        createExtraMealMutation.mutateAsync({
+          customerId: customer.id,
+          mealType,
+          date,
+          price,
+          notes: notes.trim() || undefined,
+        })
+      )
+    );
+    setIsSubmitting(false);
+
+    const failedCount = results.filter((result) => result.status === "rejected").length;
+    if (failedCount > 0) {
+      setSubmitError(`Failed to add ${failedCount} of ${quantity} extra meal(s).`);
+      return;
     }
+    router.push(ROUTES.VENDOR.DELIVERIES);
   }
 
-  const submitError = createExtraMealMutation.error
-    ? createExtraMealMutation.error instanceof ApiError
-      ? createExtraMealMutation.error.message
-      : "Failed to add extra meal."
-    : null;
-
   return {
-    customer,
     customers: customers ?? [],
+    customersLoading,
+    customerId: (effectiveCustomerId ?? "") as number | "",
     setCustomerId,
     mealType,
     selectMealType,
+    quantity,
+    setQuantity,
     price,
     setPrice,
-    isSubmitting: createExtraMealMutation.isPending,
+    notes,
+    setNotes,
+    total: quantity * price,
+    isSubmitting,
     submitError,
     confirm,
   };

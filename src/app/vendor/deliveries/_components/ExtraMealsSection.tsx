@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Plus } from "lucide-react";
 
-import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -14,6 +12,7 @@ import {
 import { useRole } from "@/hooks/useRole";
 import { ROUTES } from "@/lib/routes";
 import { formatMealType } from "@/types/delivery";
+import { AddExtraMealDialog } from "./AddExtraMealDialog";
 import { useExtraMealsQuery } from "../_query/deliveries-query";
 
 function formatCurrency(amount: number) {
@@ -37,13 +36,7 @@ export function ExtraMealsSection({ date }: ExtraMealsSectionProps) {
         <CardTitle>Guest / Extra Meals</CardTitle>
         {canAdd && (
           <CardAction>
-            <Link
-              href={ROUTES.VENDOR.EXTRA_MEAL_ADD}
-              className={buttonVariants({ size: "sm" })}
-            >
-              <Plus className="size-4" />
-              Add Extra Meal
-            </Link>
+            <AddExtraMealDialog />
           </CardAction>
         )}
       </CardHeader>

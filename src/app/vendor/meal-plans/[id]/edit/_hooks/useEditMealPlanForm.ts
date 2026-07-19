@@ -23,15 +23,7 @@ export function useEditMealPlanForm(plan: MealPlan) {
     try {
       await updateMealPlanMutation.mutateAsync({
         id: plan.id,
-        input: {
-          name,
-          time,
-          note,
-          menuItems,
-          // Only core plans (mealType !== null) have real billing — basePrice
-          // and isActive are meaningless for custom, informational-only plans.
-          ...(plan.mealType !== null ? { basePrice, isActive } : {}),
-        },
+        input: { name, time, note, menuItems, basePrice, isActive },
       });
       router.push(ROUTES.VENDOR.MEAL_PLAN_DETAILS(String(plan.id)));
     } catch {

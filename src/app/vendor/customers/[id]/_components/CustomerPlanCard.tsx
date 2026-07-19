@@ -48,20 +48,25 @@ export function CustomerPlanCard({ subscription, loading }: CustomerPlanCardProp
     );
   }
 
-  const total =
-    subscription.pricingMethod === "MONTHLY"
-      ? subscription.monthlyRate ?? 0
-      : subscription.meals.reduce(
-          (sum, meal) => sum + (meal.price ?? meal.mealPlan.basePrice ?? 0),
-          0
-        );
+  // MONTHLY is a real flat monthly rate. PER_MEAL prices are billed as
+  // unitPrice × actual delivered count, so summing them only adds up to "one
+  // of each active meal" — a per-day figure, not a knowable monthly total.
+  const isMonthly = subscription.pricingMethod === "MONTHLY";
+  const total = isMonthly
+    ? subscription.monthlyRate ?? 0
+    : subscription.meals.reduce(
+        (sum, meal) => sum + (meal.price ?? meal.mealPlan.basePrice ?? 0),
+        0
+      );
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Meal Plan</CardTitle>
         <CardAction>
-          <span className="headline-sm text-on-surface">{formatCurrency(total)}/mo</span>
+          <span className="headline-sm text-on-surface">
+            {formatCurrency(total)}/{isMonthly ? "mo" : "day"}
+          </span>
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -82,7 +87,7 @@ export function CustomerPlanCard({ subscription, loading }: CustomerPlanCardProp
                     not what the customer actually pays for that meal. */}
                 {subscription.pricingMethod === "PER_MEAL" && (
                   <span className="body-sm text-on-surface-variant">
-                    {formatCurrency(meal.price ?? meal.mealPlan.basePrice ?? 0)}/mo
+                    {formatCurrency(meal.price ?? meal.mealPlan.basePrice ?? 0)}/meal
                   </span>
                 )}
               </div>

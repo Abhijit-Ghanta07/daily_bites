@@ -17,6 +17,7 @@ import { DeliverySortControl } from "./_components/DeliverySortControl";
 import { DeliveryStatusFilterDropdown } from "./_components/DeliveryStatusFilterDropdown";
 import { DeliverySummaryStats } from "./_components/DeliverySummaryStats";
 import { ExtraMealsSection } from "./_components/ExtraMealsSection";
+import { useExtraMealsQuery } from "./_query/deliveries-query";
 import { useDailyDeliveryChecklist } from "./_hooks/useDailyDeliveryChecklist";
 import { useDeliveryListFilters } from "./_hooks/useDeliveryListFilters";
 import { useDeliverySelection } from "./_hooks/useDeliverySelection";
@@ -26,6 +27,7 @@ export default function DeliveriesPage() {
     useDeliveryListFilters();
   const { checklist, updateStatus, bulkUpdateStatus, mealTypes, loading, error, today } =
     useDailyDeliveryChecklist(apiFilters);
+  const { data: extraMeals } = useExtraMealsQuery(today);
   const [mealTypeFilter, setMealTypeFilter] = useState<MealTypeFilter>("ALL");
   const [statusFilter, setStatusFilter] = useState<DeliveryStatusFilter>("ALL");
   const [bulkPending, setBulkPending] = useState(false);
@@ -56,6 +58,14 @@ export default function DeliveriesPage() {
     bulkActionGroups,
     cancellableIds,
   } = useDeliverySelection(visibleDeliveries);
+
+  const guestMealCountByCustomer = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const meal of extraMeals ?? []) {
+      counts.set(meal.customerId, (counts.get(meal.customerId) ?? 0) + 1);
+    }
+    return counts;
+  }, [extraMeals]);
 
   const statsTitle =
     mealTypeFilter === "ALL" ? "Today's Summary" : `${formatMealType(mealTypeFilter)} Summary`;
@@ -146,6 +156,7 @@ export default function DeliveriesPage() {
                     onUpdateStatus={updateStatus}
                     selected={selectedIds.has(delivery.id)}
                     onToggleSelect={toggle}
+                    guestMealCount={guestMealCountByCustomer.get(delivery.customerId) ?? 0}
                   />
                 ))
               )}
