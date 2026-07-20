@@ -24,7 +24,7 @@ export const getActiveSubscriptionOrNull = async (customerId: number): Promise<S
 // customerName/Phone/Email/Address the way the global invoice list does.
 export type CustomerInvoice = Omit<
   Invoice,
-  "customerName" | "customerPhone" | "customerEmail" | "customerAddress"
+  "customerName" | "customerPhone" | "customerEmail" | "customerAddress" | "customerWhatsapp"
 >;
 
 export const getCustomerInvoices = (customerId: number) =>

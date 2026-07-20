@@ -4,8 +4,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { queryKeys } from "@/lib/query-keys";
 import {
+  getCustomer,
   getDeliveryLogDetail,
   getExtraMealsForCustomerOnDate,
+  getMealPlans,
   updateDeliveryNote,
   type UpdateDeliveryNoteInput,
 } from "./delivery-details-api";
@@ -24,6 +26,18 @@ export function useExtraMealsForCustomerQuery(customerId: number, date: string) 
     queryFn: () => getExtraMealsForCustomerOnDate(customerId, date),
     enabled: Number.isFinite(customerId) && Boolean(date),
   });
+}
+
+export function useCustomerQuery(id: number) {
+  return useQuery({
+    queryKey: queryKeys.customer(id),
+    queryFn: () => getCustomer(id),
+    enabled: Number.isFinite(id) && id > 0,
+  });
+}
+
+export function useMealPlansQuery() {
+  return useQuery({ queryKey: queryKeys.mealPlans(), queryFn: () => getMealPlans() });
 }
 
 export function useUpdateDeliveryNoteMutation() {

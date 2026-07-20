@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { LogOut, Menu, ShieldCheck, User } from "lucide-react";
+import { LogOut, Menu, Settings, ShieldCheck, User } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -52,6 +52,10 @@ export function AdminTopBar({ onMenuClick }: { onMenuClick: () => void }) {
           <DropdownMenuItem onClick={() => router.push(ROUTES.VENDOR.PROFILE)}>
             <User className="size-4" />
             Profile
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => router.push(ROUTES.VENDOR.SETTINGS)}>
+            <Settings className="size-4" />
+            Settings
           </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onClick={logout}>
             <LogOut className="size-4" />
