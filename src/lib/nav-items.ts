@@ -61,16 +61,23 @@ export const NAV_ITEMS: Record<Role, NavItem[]> = {
   ],
 };
 
-// While the session is still hydrating (role null/undefined), the most
-// restrictive list is shown; a mid-hydration click simply gets re-routed by
-// the middleware once the real role is known.
+// A defensive fallback for callers that don't check for a hydrating session
+// themselves — the nav-rendering components (BottomNav/Sidebar/NavSheet)
+// instead render a skeleton while role is null/undefined, since different
+// roles' lists put different labels at the same index (e.g. vendor's 4th
+// item is "Meal Plans", staff's is "Delivery History") and silently
+// substituting one role's list for another would flash the wrong label.
 export function getNavItems(role: Role | null | undefined): NavItem[] {
   return NAV_ITEMS[role ?? "STAFF"];
 }
 
-// The mobile bottom bar shows the first few items only.
+// The mobile bottom bar shows the first few items only. Every role's list
+// has at least this many items, so this count is also the bottom bar's
+// fixed column count — safe to use for a same-shape loading skeleton.
+export const PRIMARY_NAV_ITEM_COUNT = 5;
+
 export function getPrimaryNavItems(role: Role | null | undefined): NavItem[] {
-  return getNavItems(role).slice(0, 5);
+  return getNavItems(role).slice(0, PRIMARY_NAV_ITEM_COUNT);
 }
 
 /**

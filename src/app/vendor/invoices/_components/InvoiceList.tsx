@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 import type { Invoice } from "@/types/invoice";
 import { InvoiceListItem } from "./InvoiceListItem";
 
@@ -16,16 +15,9 @@ export function InvoiceList({ invoices }: InvoiceListProps) {
   }
 
   return (
-    <div className="rounded-lg border border-border bg-card">
-      {invoices.map((invoice, index) => (
-        <div
-          key={invoice.id}
-          className={cn(
-            index < invoices.length - 1 && "border-b border-border"
-          )}
-        >
-          <InvoiceListItem invoice={invoice} />
-        </div>
+    <div className="flex flex-col gap-3">
+      {invoices.map((invoice) => (
+        <InvoiceListItem key={invoice.id} invoice={invoice} />
       ))}
     </div>
   );

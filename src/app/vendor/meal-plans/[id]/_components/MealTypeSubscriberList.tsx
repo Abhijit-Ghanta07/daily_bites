@@ -6,7 +6,12 @@ import { useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { CUSTOMER_STATUS_STYLES, getInitials } from "@/lib/customer-display";
+import {
+  CUSTOMER_STATUS_STYLES,
+  DIET_PREFERENCE_LABELS,
+  DIET_PREFERENCE_STYLES,
+  getInitials,
+} from "@/lib/customer-display";
 import { getMealContribution } from "@/lib/customer-pricing";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -103,34 +108,53 @@ export function MealTypeSubscriberList({ plan }: MealTypeSubscriberListProps) {
         </p>
       ) : (
         <div className="rounded-lg border border-border bg-card">
-          {subscribers.map(({ customer, contribution, pricingMethod }, index) => (
-            <Link
-              key={customer.id}
-              href={ROUTES.VENDOR.CUSTOMER_DETAILS(String(customer.id))}
-              className={cn(
-                "flex items-center gap-3 p-4 hover:bg-muted",
-                index < subscribers.length - 1 && "border-b border-border"
-              )}
-            >
-              <div className="label-md flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary-container text-on-secondary-container">
-                {getInitials(customer.name)}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="body-md text-on-surface">{customer.name}</p>
-                <p className="body-sm truncate text-on-surface-variant">
-                  {formatCurrency(contribution)}/{pricingMethod === "MONTHLY" ? "mo" : "meal"}
-                </p>
-              </div>
-              <span
+          {subscribers.map(({ customer, contribution, pricingMethod }, index) => {
+            const contactLine = [customer.phone, customer.email, customer.address]
+              .filter((field): field is string => Boolean(field))
+              .join(" · ");
+
+            return (
+              <Link
+                key={customer.id}
+                href={ROUTES.VENDOR.CUSTOMER_DETAILS(String(customer.id))}
                 className={cn(
-                  "label-sm shrink-0 rounded-full px-2.5 py-1",
-                  CUSTOMER_STATUS_STYLES[customer.status]
+                  "flex items-start gap-3 p-4 hover:bg-muted",
+                  index < subscribers.length - 1 && "border-b border-border"
                 )}
               >
-                {customer.status}
-              </span>
-            </Link>
-          ))}
+                <div className="label-md flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary-container text-on-secondary-container">
+                  {getInitials(customer.name)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="body-md text-on-surface">{customer.name}</p>
+                    <span
+                      className={cn(
+                        "label-sm shrink-0 rounded-full px-2 py-0.5",
+                        DIET_PREFERENCE_STYLES[customer.dietPreference]
+                      )}
+                    >
+                      {DIET_PREFERENCE_LABELS[customer.dietPreference]}
+                    </span>
+                  </div>
+                  {contactLine && (
+                    <p className="body-sm truncate text-on-surface-variant">{contactLine}</p>
+                  )}
+                  <p className="body-sm text-on-surface-variant">
+                    {formatCurrency(contribution)}/{pricingMethod === "MONTHLY" ? "mo" : "meal"}
+                  </p>
+                </div>
+                <span
+                  className={cn(
+                    "label-sm shrink-0 rounded-full px-2.5 py-1",
+                    CUSTOMER_STATUS_STYLES[customer.status]
+                  )}
+                >
+                  {customer.status}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>

@@ -149,7 +149,7 @@ export function InvoiceListItem({ invoice }: InvoiceListItemProps) {
       tabIndex={0}
       onClick={goToDetails}
       onKeyDown={handleKeyDown}
-      className="flex cursor-pointer flex-col gap-3 p-4 transition-colors hover:bg-accent"
+      className="flex cursor-pointer flex-col gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:bg-accent"
     >
       <div className="flex items-start gap-3">
         <div className="label-md flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary-container text-on-secondary-container">

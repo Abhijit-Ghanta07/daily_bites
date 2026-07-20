@@ -21,6 +21,7 @@ import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import {
   ALLOWED_DELIVERY_TRANSITIONS,
+  MEAL_TYPE_BADGE_STYLES,
   formatDeliveryStatus,
   formatMealType,
 } from "@/types/delivery";
@@ -76,7 +77,7 @@ export function DeliveryListItem({
   const primaryStatus = nextStatuses.find((status) => !NEGATIVE_STATUSES.includes(status));
   const negativeStatuses = nextStatuses.filter((status) => NEGATIVE_STATUSES.includes(status));
 
-  const contactLine = [delivery.customerPhone, delivery.customerEmail, delivery.address]
+  const phoneEmailLine = [delivery.customerPhone, delivery.customerEmail]
     .filter((field): field is string => Boolean(field))
     .join(" · ");
 
@@ -118,12 +119,22 @@ export function DeliveryListItem({
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-start justify-between gap-2">
-          <Link
-            href={ROUTES.VENDOR.CUSTOMER_DETAILS(String(delivery.customerId))}
-            className="body-md text-on-surface hover:text-primary hover:underline"
-          >
-            {delivery.customerName}
-          </Link>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <Link
+              href={ROUTES.VENDOR.CUSTOMER_DETAILS(String(delivery.customerId))}
+              className="body-md text-on-surface hover:text-primary hover:underline"
+            >
+              {delivery.customerName}
+            </Link>
+            <span
+              className={cn(
+                "label-sm shrink-0 rounded-full px-2 py-0.5",
+                MEAL_TYPE_BADGE_STYLES[delivery.mealType]
+              )}
+            >
+              {formatMealType(delivery.mealType)}
+            </span>
+          </div>
           <span
             className={cn(
               "label-sm shrink-0 rounded-full px-2.5 py-1",
@@ -134,18 +145,19 @@ export function DeliveryListItem({
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <p className="body-sm text-on-surface-variant">{formatMealType(delivery.mealType)}</p>
-          {guestMealCount > 0 && (
-            <span className="label-sm flex items-center gap-1 rounded-full bg-tertiary-container px-2 py-0.5 text-on-tertiary-container">
-              <Utensils className="size-3" />
-              {guestMealCount} guest meal{guestMealCount > 1 ? "s" : ""}
-            </span>
-          )}
-        </div>
+        {phoneEmailLine && (
+          <p className="body-sm truncate text-on-surface-variant">{phoneEmailLine}</p>
+        )}
 
-        {contactLine && (
-          <p className="body-sm truncate text-on-surface-variant">{contactLine}</p>
+        {delivery.address && (
+          <p className="body-sm truncate text-on-surface-variant">{delivery.address}</p>
+        )}
+
+        {guestMealCount > 0 && (
+          <span className="label-sm flex w-fit items-center gap-1 rounded-full bg-tertiary-container px-2 py-0.5 text-on-tertiary-container">
+            <Utensils className="size-3" />
+            {guestMealCount} guest meal{guestMealCount > 1 ? "s" : ""}
+          </span>
         )}
 
         {delivery.notes && (
