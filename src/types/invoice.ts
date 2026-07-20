@@ -23,6 +23,7 @@ export type Invoice = {
   customerPhone: string | null;
   customerEmail: string | null;
   customerAddress: string | null;
+  customerWhatsapp: string | null;
   subscriptionId: number | null;
   periodStart: string;
   periodEnd: string;
@@ -56,7 +57,10 @@ export type InvoiceExtraMealLite = {
 
 // The single-invoice detail endpoint's shape — the customer relation and the
 // underlying delivery/extra-meal records, for a full itemized breakdown.
-export type InvoiceDetail = Omit<Invoice, "customerName" | "customerPhone" | "customerEmail" | "customerAddress"> & {
+export type InvoiceDetail = Omit<
+  Invoice,
+  "customerName" | "customerPhone" | "customerEmail" | "customerAddress" | "customerWhatsapp"
+> & {
   customer: {
     name: string;
     phone: string | null;

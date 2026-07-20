@@ -4,6 +4,7 @@ import {
   History,
   LayoutDashboard,
   Receipt,
+  Settings,
   ShieldCheck,
   Truck,
   UserRound,
@@ -36,6 +37,7 @@ export const NAV_ITEMS: Record<Role, NavItem[]> = {
     { label: "Analytics", href: ROUTES.VENDOR.ANALYTICS, icon: BarChart3 },
     { label: "Vendors & Staff", href: ROUTES.ADMIN.USERS, icon: ShieldCheck },
     { label: "Profile", href: ROUTES.VENDOR.PROFILE, icon: UserRound },
+    { label: "Settings", href: ROUTES.VENDOR.SETTINGS, icon: Settings },
   ],
 
   VENDOR: [
@@ -47,6 +49,7 @@ export const NAV_ITEMS: Record<Role, NavItem[]> = {
     { label: "Delivery History", href: ROUTES.VENDOR.DELIVERY_HISTORY, icon: History },
     { label: "Analytics", href: ROUTES.VENDOR.ANALYTICS, icon: BarChart3 },
     { label: "Profile", href: ROUTES.VENDOR.PROFILE, icon: UserRound },
+    { label: "Settings", href: ROUTES.VENDOR.SETTINGS, icon: Settings },
   ],
 
   STAFF: [

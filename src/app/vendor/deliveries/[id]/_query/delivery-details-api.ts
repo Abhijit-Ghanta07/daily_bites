@@ -1,6 +1,8 @@
 import { authApi, unwrap } from "@/services/interceptor";
+import type { Customer } from "@/types/customer";
 import type { Delivery, DeliveryStatus } from "@/types/delivery";
 import type { ExtraMeal } from "@/types/extra-meal";
+import type { MealPlan } from "@/types/meal-plan";
 
 type DeliveryCustomerFields = "customerName" | "customerPhone" | "customerEmail" | "address";
 type RawDeliveryLog = Omit<Delivery, DeliveryCustomerFields> & {
@@ -50,3 +52,12 @@ export const getExtraMealsForCustomerOnDate = async (customerId: number, date: s
       customerAddress: meal.customer.address,
     }));
 };
+
+// Full customer profile (whatsapp/diet/advance/note/status) — the delivery
+// log's own customer relation only carries the flat contact fields above, so
+// this is fetched separately, same endpoint the customer details page uses.
+export const getCustomer = (id: number) => unwrap<Customer>(authApi.get(`/customers/${id}`));
+
+// Feeds the meal-plan-for-this-delivery card — matched client-side by
+// mealType, same join the meal-plans module itself uses.
+export const getMealPlans = () => unwrap<MealPlan[]>(authApi.get("/meal-plans"));

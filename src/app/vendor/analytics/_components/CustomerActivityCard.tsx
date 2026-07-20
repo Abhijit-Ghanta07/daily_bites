@@ -1,9 +1,5 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { BarChart } from "@/components/common/BarChart";
 
 type CustomerActivityCardProps = {
   active: number;
@@ -11,12 +7,13 @@ type CustomerActivityCardProps = {
   total: number;
 };
 
-export function CustomerActivityCard({
-  active,
-  inactive,
-  total,
-}: CustomerActivityCardProps) {
-  const activePercent = total > 0 ? (active / total) * 100 : 0;
+// Active/paused is a status, not a generic identity — active wears the
+// success token, paused a neutral gray, matching the status-color rule.
+export function CustomerActivityCard({ active, inactive, total }: CustomerActivityCardProps) {
+  const items = [
+    { key: "active", label: "Active", value: active, colorClassName: "bg-success" },
+    { key: "paused", label: "Paused", value: inactive, colorClassName: "bg-muted-foreground/50" },
+  ];
 
   return (
     <Card>
@@ -24,25 +21,8 @@ export function CustomerActivityCard({
         <CardTitle>Customer Activity</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <div className="flex h-6 overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full bg-primary"
-            style={{ width: `${activePercent}%` }}
-          />
-        </div>
-
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-primary" />
-            <span className="body-sm text-on-surface-variant">Active</span>
-            <span className="label-md text-on-surface">{active}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-muted-foreground" />
-            <span className="body-sm text-on-surface-variant">Inactive</span>
-            <span className="label-md text-on-surface">{inactive}</span>
-          </div>
-        </div>
+        <BarChart items={items} />
+        <p className="label-sm text-on-surface-variant">{total} total customers</p>
       </CardContent>
     </Card>
   );

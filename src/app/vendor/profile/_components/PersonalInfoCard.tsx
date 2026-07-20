@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,16 +13,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useVendorProfileForm } from "../_hooks/useVendorProfileForm";
 
+const PLAN_LABELS: Record<string, string> = {
+  FREE: "Free",
+};
+
 export function PersonalInfoCard() {
   const {
     name,
     setName,
+    ownerName,
+    setOwnerName,
+    address,
+    setAddress,
     phone,
     setPhone,
     whatsappSameAsPhone,
     setWhatsappSameAsPhone,
     whatsappNumber,
     setWhatsappNumber,
+    email,
+    plan,
     isSubmitting,
     isSaved,
     error,
@@ -31,15 +42,33 @@ export function PersonalInfoCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Personal Info</CardTitle>
+        <CardTitle>Business Info</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="vendor-name">Vendor Name</Label>
+          <Label htmlFor="vendor-name">Business Name</Label>
           <Input
             id="vendor-name"
             value={name}
             onChange={(event) => setName(event.target.value)}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="vendor-owner-name">Owner Name</Label>
+          <Input
+            id="vendor-owner-name"
+            value={ownerName}
+            onChange={(event) => setOwnerName(event.target.value)}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="vendor-address">Address</Label>
+          <Input
+            id="vendor-address"
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
           />
         </div>
 
@@ -57,7 +86,7 @@ export function PersonalInfoCard() {
           <Checkbox
             id="whatsapp-same"
             checked={whatsappSameAsPhone}
-            onCheckedChange={(checked) => setWhatsappSameAsPhone(checked)}
+            onCheckedChange={(checked) => setWhatsappSameAsPhone(checked === true)}
           />
           <Label
             htmlFor="whatsapp-same"
@@ -78,6 +107,21 @@ export function PersonalInfoCard() {
             />
           </div>
         )}
+
+        <div className="grid grid-cols-2 gap-3 border-t border-border pt-4">
+          <div className="flex flex-col gap-1.5">
+            <Label>Email</Label>
+            <p className="body-sm py-2 text-on-surface-variant">
+              {email ?? "Not set"}
+            </p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label>Current Plan</Label>
+            <div className="py-1.5">
+              <Badge variant="secondary">{PLAN_LABELS[plan] ?? plan}</Badge>
+            </div>
+          </div>
+        </div>
 
         <Button className="h-11 w-full" loading={isSubmitting} onClick={save}>
           Save

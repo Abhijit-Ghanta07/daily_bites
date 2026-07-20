@@ -19,10 +19,16 @@ export type GetInvoicesFilters = {
 
 type InvoiceWithoutCustomerFields = Omit<
   Invoice,
-  "customerName" | "customerPhone" | "customerEmail" | "customerAddress"
+  "customerName" | "customerPhone" | "customerEmail" | "customerAddress" | "customerWhatsapp"
 >;
 type RawInvoiceListItem = InvoiceWithoutCustomerFields & {
-  customer: { name: string; phone: string | null; email: string | null; address: string | null };
+  customer: {
+    name: string;
+    phone: string | null;
+    email: string | null;
+    address: string | null;
+    whatsappNumber: string | null;
+  };
 };
 
 // The customers list cross-references invoices to derive the "Overdue" tile
@@ -35,5 +41,6 @@ export const getInvoices = async (filters: GetInvoicesFilters = {}) => {
     customerPhone: invoice.customer.phone,
     customerEmail: invoice.customer.email,
     customerAddress: invoice.customer.address,
+    customerWhatsapp: invoice.customer.whatsappNumber,
   }));
 };

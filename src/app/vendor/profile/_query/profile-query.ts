@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 
 import { useAuthStore } from "@/services/store/auth-store";
-import { changePassword, updateVendorPreferences, updateVendorProfile } from "./profile-api";
+import { changePassword, updateVendorProfile } from "./profile-api";
 
 export function useUpdateProfileMutation() {
   const updateUser = useAuthStore((state) => state.updateUser);
@@ -20,9 +20,4 @@ export function useUpdateProfileMutation() {
 
 export function useChangePasswordMutation() {
   return useMutation({ mutationFn: changePassword });
-}
-
-// Local-only (see profile-api.ts) — kept as a mutation for consistency.
-export function useUpdatePreferencesMutation() {
-  return useMutation({ mutationFn: updateVendorPreferences });
 }

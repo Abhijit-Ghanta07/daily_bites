@@ -199,11 +199,15 @@
   --border: #45474c;
   --input: #45474c;
   --ring: #b8c4ff;
-  --chart-1: #a9c1ff;
-  --chart-2: #6fe0bd;
-  --chart-3: #ffcb7a;
-  --chart-4: #c3aaff;
-  --chart-5: #ffabc9;
+  /* Corrected from the original pastel steps, which failed the dataviz
+     accessibility validator in dark mode (lightness band + chroma floor) —
+     same hue families, pulled into the 0.48–0.67 OKLCH lightness band with
+     chroma back above the floor so each still reads as a real hue, not gray. */
+  --chart-1: #4c7fea;
+  --chart-2: #1a9d6e;
+  --chart-3: #b87a15;
+  --chart-4: #9d7ae0;
+  --chart-5: #d1568c;
   --radius: 0.5rem;
   --sidebar: #0c0d0f;
   --sidebar-foreground: #e2e2e6;
