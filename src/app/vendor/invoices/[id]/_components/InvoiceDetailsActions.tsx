@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Download, Pencil, Share2 } from "lucide-react";
+import { CheckCircle2, Download, Pencil, RotateCcw, Share2 } from "lucide-react";
 
 import { buttonVariants, Button } from "@/components/ui/button";
 import { downloadInvoicePdf, getInvoicePdfFile } from "@/lib/invoice-pdf";
 import { ROUTES } from "@/lib/routes";
+import { ApiError } from "@/services/interceptor";
 import type { InvoiceDetail } from "@/types/invoice";
+import { useUpdateInvoiceStatusMutation } from "../_query/invoice-details-query";
 
 function formatCurrency(amount: number) {
   return `₹${amount.toLocaleString("en-IN")}`;
@@ -33,6 +35,17 @@ type InvoiceDetailsActionsProps = {
 
 export function InvoiceDetailsActions({ invoice }: InvoiceDetailsActionsProps) {
   const [shareError, setShareError] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const updateStatusMutation = useUpdateInvoiceStatusMutation(invoice.id);
+
+  async function handleStatusChange(status: "PAID" | "UNPAID") {
+    setStatusError(null);
+    try {
+      await updateStatusMutation.mutateAsync(status);
+    } catch (err) {
+      setStatusError(err instanceof ApiError ? err.message : "Failed to update invoice status.");
+    }
+  }
 
   function handleDownload() {
     downloadInvoicePdf(invoice);
@@ -72,7 +85,28 @@ export function InvoiceDetailsActions({ invoice }: InvoiceDetailsActionsProps) {
 
   return (
     <div className="flex flex-col gap-2 print:hidden">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
+        {invoice.status === "PAID" ? (
+          <Button
+            variant="outline"
+            size="sm"
+            loading={updateStatusMutation.isPending}
+            onClick={() => handleStatusChange("UNPAID")}
+          >
+            <RotateCcw className="size-4" />
+            Mark Unpaid
+          </Button>
+        ) : (
+          <Button
+            size="sm"
+            loading={updateStatusMutation.isPending}
+            onClick={() => handleStatusChange("PAID")}
+          >
+            <CheckCircle2 className="size-4" />
+            Mark Paid
+          </Button>
+        )}
+
         {invoice.status !== "PAID" && (
           <Link
             href={ROUTES.VENDOR.INVOICE_EDIT(String(invoice.id))}
@@ -91,6 +125,7 @@ export function InvoiceDetailsActions({ invoice }: InvoiceDetailsActionsProps) {
           Share to WhatsApp
         </Button>
       </div>
+      {statusError && <p className="body-sm text-destructive">{statusError}</p>}
       {shareError && <p className="body-sm text-on-surface-variant">{shareError}</p>}
     </div>
   );

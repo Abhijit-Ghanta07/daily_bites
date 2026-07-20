@@ -52,6 +52,17 @@ export function formatMealType(mealType: MealType): string {
   return MEAL_TYPE_LABELS[mealType];
 }
 
+// A distinct accent per meal type so meal-type badges read at a glance
+// instead of blending into every other neutral chip on the page — warm
+// amber for the morning meal, blue for the midday one, purple for the
+// evening one. Custom (non-core) plans fall back to plain muted elsewhere,
+// since "custom" isn't really a time-of-day category.
+export const MEAL_TYPE_BADGE_STYLES: Record<MealType, string> = {
+  BREAKFAST: "bg-tertiary-container text-on-tertiary-container",
+  LUNCH: "bg-primary-container/15 text-primary",
+  DINNER: "bg-secondary-container text-on-secondary-container",
+};
+
 const DELIVERY_STATUS_LABELS: Record<DeliveryStatus, string> = {
   SCHEDULED: "Scheduled",
   PREPARING: "Preparing",

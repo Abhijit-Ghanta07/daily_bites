@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/interceptor";
-import { formatMealType } from "@/types/delivery";
+import { MEAL_TYPE_BADGE_STYLES, formatMealType } from "@/types/delivery";
 import type { MealPlan } from "@/types/meal-plan";
 import { useDeleteMealPlanMutation } from "../_query/meal-plan-details-query";
 
@@ -26,10 +27,8 @@ export function MealPlanDetailsHeader({ plan }: MealPlanDetailsHeaderProps) {
   const deleteMealPlanMutation = useDeleteMealPlanMutation();
 
   const time = formatTime(plan.time);
-  const subtitle = [
-    plan.mealType !== null ? formatMealType(plan.mealType) : "Custom plan",
-    time ? `delivered at ${time}` : "no fixed delivery time",
-  ].join(" • ");
+  const mealTypeLabel = plan.mealType !== null ? formatMealType(plan.mealType) : "Custom Plan";
+  const subtitle = time ? `Delivered at ${time}` : "No fixed delivery time";
 
   async function handleDelete() {
     if (typeof window !== "undefined") {
@@ -58,6 +57,16 @@ export function MealPlanDetailsHeader({ plan }: MealPlanDetailsHeaderProps) {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="headline-lg-mobile text-on-surface">{plan.name}</h1>
+            <span
+              className={cn(
+                "label-sm rounded-full px-2.5 py-1",
+                plan.mealType !== null
+                  ? MEAL_TYPE_BADGE_STYLES[plan.mealType]
+                  : "bg-muted text-on-surface-variant"
+              )}
+            >
+              {mealTypeLabel}
+            </span>
             {!plan.isActive && (
               <span className="label-sm rounded-full bg-error-container px-2.5 py-1 text-on-error-container">
                 Inactive

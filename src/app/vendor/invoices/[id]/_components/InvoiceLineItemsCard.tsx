@@ -23,8 +23,8 @@ export function InvoiceLineItemsCard({ invoice }: InvoiceLineItemsCardProps) {
       <CardHeader>
         <CardTitle>Items</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-1">
-        <div className="label-sm grid grid-cols-[1fr_2fr_auto] gap-2 border-b border-border pb-2 text-on-surface-variant">
+      <CardContent className="flex flex-col gap-3">
+        <div className="label-sm grid grid-cols-[1fr_2fr_auto] gap-2 px-1 text-on-surface-variant">
           <span>Date</span>
           <span>Item</span>
           <span className="text-right">Price</span>
@@ -33,26 +33,28 @@ export function InvoiceLineItemsCard({ invoice }: InvoiceLineItemsCardProps) {
         {rows.length === 0 ? (
           <p className="body-sm py-3 text-on-surface-variant">No line items on this invoice.</p>
         ) : (
-          rows.map((row) => (
-            <div
-              key={row.key}
-              className="grid grid-cols-[1fr_2fr_auto] items-center gap-2 border-b border-border py-2 last:border-b-0"
-            >
-              <span className="body-sm text-on-surface-variant">
-                {row.date ? formatDate(row.date) : "—"}
-              </span>
-              <span className="body-sm flex flex-wrap items-center gap-1.5 text-on-surface">
-                {row.label}
-                {row.type === "EXTRA_MEAL" && <Badge variant="warning">Extra</Badge>}
-              </span>
-              <span className="body-sm text-right text-on-surface">
-                {formatCurrency(row.price)}
-              </span>
-            </div>
-          ))
+          <div className="flex flex-col gap-2.5">
+            {rows.map((row) => (
+              <div
+                key={row.key}
+                className="grid grid-cols-[1fr_2fr_auto] items-center gap-2 rounded-lg border border-border p-3"
+              >
+                <span className="body-sm text-on-surface-variant">
+                  {row.date ? formatDate(row.date) : "—"}
+                </span>
+                <span className="body-sm flex flex-wrap items-center gap-1.5 text-on-surface">
+                  {row.label}
+                  {row.type === "EXTRA_MEAL" && <Badge variant="warning">Extra</Badge>}
+                </span>
+                <span className="body-sm text-right text-on-surface">
+                  {formatCurrency(row.price)}
+                </span>
+              </div>
+            ))}
+          </div>
         )}
 
-        <div className="mt-2 flex items-center justify-between border-t border-border pt-3">
+        <div className="mt-1 flex items-center justify-between border-t border-border pt-3">
           <span className="label-md text-on-surface">Total</span>
           <span className="headline-sm text-on-surface">{formatCurrency(invoice.totalAmount)}</span>
         </div>

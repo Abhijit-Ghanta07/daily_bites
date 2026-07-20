@@ -101,7 +101,7 @@ export default function DeliveriesPage() {
 
             <div className="flex flex-col gap-2">
               <DeliverySearchInput value={search} onChange={setSearch} />
-              <div className="flex gap-2">
+              <div className="flex justify-end gap-2">
                 <DeliveryStatusFilterDropdown value={statusFilter} onChange={setStatusFilter} />
                 <DeliverySortControl value={sortDirection} onChange={setSortDirection} />
               </div>

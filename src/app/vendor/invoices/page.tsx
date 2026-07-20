@@ -56,11 +56,11 @@ export default function InvoicesPage() {
             {error.message}
           </p>
         ) : loading ? (
-          <div className="rounded-lg border border-border bg-card">
+          <div className="flex flex-col gap-3">
             {Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={index}
-                className="flex items-center justify-between gap-3 border-b border-border p-4 last:border-b-0"
+                className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-4"
               >
                 <div className="flex flex-col gap-1.5">
                   <Skeleton className="h-4 w-28" />

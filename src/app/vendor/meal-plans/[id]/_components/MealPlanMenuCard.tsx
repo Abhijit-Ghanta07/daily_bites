@@ -30,7 +30,7 @@ export function MealPlanMenuCard({ plan }: MealPlanMenuCardProps) {
             {plan.menuItems.map((item, index) => (
               <span
                 key={`${item}-${index}`}
-                className="label-sm rounded-full bg-muted px-3 py-1.5 text-on-surface-variant"
+                className="label-sm rounded-full bg-secondary-container px-3 py-1.5 text-on-secondary-container"
               >
                 {item}
               </span>
